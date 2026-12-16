@@ -1,0 +1,39 @@
+<!-- =========================================================================
+  母版 02：不可逆点击换图 / 故障 Glitch 切换 / 检票盖章（零 JS 纯 SMIL）
+  适用场景：
+  - 点击「检票」给车票盖上朱砂水彩印章（before.jpg -> after_stamped.jpg）
+  - 点击「修复渲染错误」把故障画面切换为阳光顺风画面（glitch.gif -> clear.jpg）
+  - 点击「打开礼盒/信封」展示隐藏祝福或弹出吉祥物公仔
+
+  核心黑科技（缺一不可！）：
+  1. 两层零高度容器（height:0; overflow:visible; transform:scale(1);）精准重叠，再用第三层透明占位 SVG 撑开真实高度。
+  2. 点击上层 SVG 时，除了淡出 opacity 1->0，必须追加：
+     <set attributeName="width" to="0" begin="click+0.30s" fill="freeze"/>
+     否则透明后的上层仍会挡住鼠标/手指，导致下层内容无法被点击（微信手机端最常见坑点！）。
+========================================================================= -->
+<section style="margin:0;padding:0;line-height:0;font-size:0;background-color:#EDE6D8;overflow:hidden;">
+
+  <!-- 【底层：点击后露出的最终状态图（如已盖章的车票 / 修复后的晴朗校园）】 -->
+  <section style="margin:0;padding:0;line-height:0;font-size:0;height:0;overflow:visible;transform:scale(1);">
+    <svg width="100%" viewBox="0 0 750 422"
+         style="display:block;background-image:url(images/state_after.jpg);background-size:100% 100%;background-repeat:no-repeat;"></svg>
+  </section>
+
+  <!-- 【上层：点击前的初始状态图（轻触后 0.28s 淡出，0.30s 宽度归零彻底释放点击穿透）】 -->
+  <section style="margin:0;padding:0;line-height:0;font-size:0;height:0;overflow:visible;transform:scale(1);">
+    <svg width="100%" viewBox="0 0 750 422"
+         style="display:block;cursor:pointer;background-image:url(images/state_before.jpg);background-size:100% 100%;background-repeat:no-repeat;">
+      <animate attributeName="opacity" from="1" to="0" dur="0.28s" begin="click" fill="freeze"/>
+      <set attributeName="width" to="0" begin="click+0.30s" fill="freeze"/>
+      <set attributeName="visibility" to="hidden" begin="click+0.30s" fill="freeze"/>
+      <!-- 全幅隐形热区（0.001 透明度）：保证 iOS/Android 微信端任意位置轻触都能 100% 稳定触发 -->
+      <rect x="0" y="0" width="750" height="422" fill="#000000" fill-opacity="0.001"/>
+    </svg>
+  </section>
+
+  <!-- 【占位层：撑开模块真实高度（与上方 viewBox 高度 422 严格一致）】 -->
+  <section style="margin:0;padding:0;line-height:0;font-size:0;pointer-events:none;">
+    <svg width="100%" viewBox="0 0 750 422" style="display:block;pointer-events:none;"></svg>
+  </section>
+
+</section>

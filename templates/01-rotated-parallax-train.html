@@ -1,0 +1,34 @@
+<!-- =========================================================================
+  母版 01：微信 90° 横屏视差轨道（固定前景车头/贴纸 + 可滑动长卷背景）
+  实测通过微信公众号编辑器消毒器（Sanitizer）与 iOS/Android 微信客户端！
+  使用说明：
+  1. 将你的横屏长图分镜（如 1600×900）顺时针旋转 90° 后导出为 750×1334 的图片：
+     images/rot_p1.png ~ images/rot_pN.png
+  2. 将前景固定贴纸（如列车车头、船头、汽车前窗）扣成透明背景 RGBA PNG，同样顺时针旋转 90°：
+     images/fixed_foreground_rot90.png
+  3. 替换下方 url(...) 路径，推送公众号时使用 templates/04-universal-wechat-push.py 自动上传 CDN。
+========================================================================= -->
+<section style="max-width:677px;margin:0 auto;padding:0;background-color:#EDE6D8;overflow:hidden;">
+
+  <!-- 可纵向滑动的横屏视差舞台：height 决定单屏可视长度（推荐 680px ~ 750px） -->
+  <section style="margin:0;padding:0;line-height:0;font-size:0;background-color:#EDE6D8;overflow:hidden;">
+
+    <!-- 【底层：可滚动的风景长卷】 -->
+    <section style="width:100%;height:720px;overflow-y:scroll;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0;padding:0;line-height:0;font-size:0;transform:scale(1);background-color:#EDE6D8;">
+      <!-- 每一张 750×1334 的旋转分镜，直接用 background-image 铺在 svg 上（绝对不要用 <image> 标签！） -->
+      <svg width="100%" viewBox="0 0 750 1334" style="display:block;margin:0;padding:0;background-image:url(images/rot_p1.png);background-size:100% 100%;background-repeat:no-repeat;"></svg>
+      <svg width="100%" viewBox="0 0 750 1334" style="display:block;margin:0;padding:0;background-image:url(images/rot_p2.png);background-size:100% 100%;background-repeat:no-repeat;"></svg>
+      <svg width="100%" viewBox="0 0 750 1334" style="display:block;margin:0;padding:0;background-image:url(images/rot_p3.png);background-size:100% 100%;background-repeat:no-repeat;"></svg>
+      <!-- 按需继续追加 rot_p4 ~ rot_p9 ... -->
+    </section>
+
+    <!-- 【顶层：锁死不动的透明前景贴纸（如列车车头/船头）】
+         核心黑科技：放在滚动容器外部 + margin-top:-720px 与滚动容器高度严格相等 + pointer-events:none 让手指穿透滑动底层！ -->
+    <section style="width:100%;height:720px;margin-top:-720px;overflow:hidden;pointer-events:none;transform:scale(1);">
+      <svg width="100%" height="720" viewBox="0 0 750 1240" preserveAspectRatio="none"
+           style="display:block;pointer-events:none;background-image:url(images/fixed_foreground_rot90.png);background-size:100% 100%;background-repeat:no-repeat;"></svg>
+    </section>
+
+  </section>
+
+</section>

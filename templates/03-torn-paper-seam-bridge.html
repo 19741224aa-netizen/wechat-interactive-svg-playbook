@@ -1,0 +1,26 @@
+<!-- =========================================================================
+  母版 03：零高度手撕纸+纸胶带无缝拼接桥（彻底消除两张大图之间的生硬横线）
+  适用场景：
+  - 开头海报 -> 滚动轨道 / 展板 -> 车票 -> 结尾海报 等任意两张异色长图的接缝处。
+  - 配合 tools/image-compositor-kit/build_seamless_dada_finale.py 中的
+    make_collage_tape_joint() 生成 750×64 透明底手撕牛皮纸+纸胶带 PNG。
+  - 注意：推送公众号时必须保持 PNG 透明通道（千万不要转 JPG！）。
+========================================================================= -->
+
+<!-- 上方板块 -->
+<section style="margin:0;padding:0;line-height:0;font-size:0;background-color:#EDE6D8;">
+  <svg width="100%" viewBox="0 0 750 1333"
+       style="display:block;background-image:url(images/section_top.jpg);background-size:100% 100%;background-repeat:no-repeat;"></svg>
+</section>
+
+<!-- 【无缝拼接桥】：height:0 不占额外高度，margin-top:-18px 精准骑跨在上下两张图的接缝正中央！ -->
+<section style="width:100%;height:0;margin-top:-18px;overflow:visible;pointer-events:none;transform:scale(1);">
+  <svg width="100%" viewBox="0 0 750 64"
+       style="display:block;pointer-events:none;background-image:url(images/seam_tape_bridge.png);background-size:100% 100%;background-repeat:no-repeat;"></svg>
+</section>
+
+<!-- 下方板块 -->
+<section style="margin:0;padding:0;line-height:0;font-size:0;background-color:#EDE6D8;">
+  <svg width="100%" viewBox="0 0 750 1333"
+       style="display:block;background-image:url(images/section_bottom.jpg);background-size:100% 100%;background-repeat:no-repeat;"></svg>
+</section>

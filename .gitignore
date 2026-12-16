@@ -1,0 +1,17 @@
+# WeChat Official Account credentials & runtime caches (NEVER commit!)
+.wx_creds.json
+.wx_autosave.json
+_wx_cdn_cache.json
+_wx_returned.html
+wechat-mp-pushed.html
+.env
+.env.local
+*.secret
+*.key
+
+# Python & OS artifacts
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db

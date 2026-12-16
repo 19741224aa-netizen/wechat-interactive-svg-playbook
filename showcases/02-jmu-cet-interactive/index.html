@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>四六级进度 99%……前方校园出现「渲染错误」，点击切换顺风模式</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 148px 16px 64px;
+      background: #E9ECEF;
+      background-image: radial-gradient(#CFD6DF 1px, transparent 1px);
+      background-size: 20px 20px;
+      font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      color: #1E3A5F;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .toolbar {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid #D5DCE4;
+      box-shadow: 0 10px 28px rgba(30, 58, 95, 0.14);
+      border-radius: 999px;
+      padding: 8px 14px;
+      max-width: calc(100vw - 24px);
+    }
+    .brand { font-weight: 700; font-size: 13.5px; color: #1E3A5F; padding: 0 8px 0 4px; border-right: 1px solid #DCE3EB; white-space: nowrap; }
+    .seg { display: inline-flex; background: #EEF2F6; border-radius: 999px; padding: 3px; gap: 2px; }
+    .seg button { border: 0; background: transparent; color: #4A607A; font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; cursor: pointer; transition: all 0.18s ease; }
+    .seg button.active { background: #1E3A5F; color: #FFFFFF; box-shadow: 0 2px 6px rgba(30, 58, 95, 0.25); }
+    .btn { border: 0; border-radius: 999px; padding: 8px 15px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: transform 0.14s ease; white-space: nowrap; }
+    .btn:active { transform: scale(0.97); }
+    .btn-copy { background: linear-gradient(135deg, #2A9D8F, #1F7A6F); color: #FFFFFF; box-shadow: 0 4px 12px rgba(42, 157, 143, 0.32); }
+    .btn-reset { background: #FFF3CD; color: #1E3A5F; border: 1px solid #E8C77B; }
+    .btn-dl { background: #F4F6F9; color: #1E3A5F; border: 1px solid #CFD8E3; }
+    .status-pill { font-size: 11.5px; color: #2A9D8F; background: #E9F7F5; padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+    .phone-frame { width: 375px; transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1); background: #162230; border-radius: 40px; padding: 12px; box-shadow: 0 26px 65px rgba(18, 36, 56, 0.28), inset 0 0 0 2px rgba(255,255,255,0.08); }
+    .phone-frame.w414 { width: 414px; }
+    .phone-screen { background: #FAF8F5; border-radius: 30px; overflow: hidden; border: 1px solid rgba(30, 58, 95, 0.12); }
+    .wx-header { background: #EDEDED; color: #191919; padding: 12px 16px 10px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; border-bottom: 1px solid #DFDFDF; }
+    .wx-title-bar { background: #FAF8F5; padding: 16px 16px 14px; border-bottom: 1px solid rgba(30, 58, 95, 0.08); }
+    .wx-title-bar h1 { margin: 0; font-size: 18px; line-height: 1.45; color: #1E3A5F; }
+    #svg-stage { width: 100%; background: #FAF8F5; }
+    .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1E3A5F; color: #FFFFFF; padding: 12px 22px; border-radius: 999px; font-size: 13.5px; font-weight: 600; box-shadow: 0 12px 30px rgba(30, 58, 95, 0.35); opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 10000; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hint-bar { margin-top: 14px; font-size: 12px; color: #5C6F84; text-align: center; max-width: 560px; line-height: 1.7; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="brand">🐳 集美轮机九幕手绘互动长卷</div>
+    <div class="seg" role="group" aria-label="手机视口切换">
+      <button id="btn375" class="active" type="button">375px 标准屏</button>
+      <button id="btn414" type="button">414px 大屏</button>
+    </div>
+    <button id="btnReset" class="btn btn-reset" type="button">↻ 重置全部互动</button>
+    <button id="btnCopy" class="btn btn-copy" type="button">📋 一键复制微信纯 SVG 源码</button>
+    <button id="btnDownload" class="btn btn-dl" type="button">💾 导出 .svg</button>
+    <span class="status-pill">九幕全真图互动 · 750×9872</span>
+  </div>
+
+  <div id="phoneFrame" class="phone-frame">
+    <div class="phone-screen">
+      <div class="wx-header">
+        <span>‹ 返回</span>
+        <span>集美大学轮机工程学院</span>
+        <span>···</span>
+      </div>
+      <div class="wx-title-bar">
+        <h1>四六级进度 99%……前方校园出现「渲染错误」，点击切换顺风模式</h1>
+      </div>
+      <div id="svg-stage">
+<svg id="wechat-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 750 9872" width="100%" style="display:block; max-width:750px; margin:0 auto; background-color:#FAF8F5;">
+  <defs>
+    <linearGradient id="vignette-grad-560" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="14%" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="86%" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="vignette-560" maskUnits="userSpaceOnUse" x="0" y="0" width="750" height="560">
+      <rect x="0" y="0" width="750" height="560" fill="url(#vignette-grad-560)"/>
+    </mask>
+
+    <linearGradient id="vignette-grad-1000" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="9%" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="91%" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="vignette-1000" maskUnits="userSpaceOnUse" x="0" y="24" width="750" height="980">
+      <rect x="0" y="24" width="750" height="980" fill="url(#vignette-grad-1000)"/>
+    </mask>
+
+    <filter id="rgb-split" x="-10%" y="-10%" width="120%" height="120%">
+      <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0.35 0 0  0 0 0 1 0" result="magRaw"/>
+      <feOffset in="magRaw" dx="-10" dy="0" result="magShift"/>
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0.96 0 0 0  0 0 0.84 0 0  0 0 0 1 0" result="cyanRaw"/>
+      <feOffset in="cyanRaw" dx="10" dy="0" result="cyanShift"/>
+      <feBlend in="magShift" in2="cyanShift" mode="screen" result="rgbPair"/>
+      <feMerge>
+        <feMergeNode in="rgbPair"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <clipPath id="glitch-slits-1">
+      <rect x="0" y="102" width="750" height="24"/>
+      <rect x="0" y="276" width="750" height="30"/>
+      <rect x="0" y="418" width="750" height="20"/>
+    </clipPath>
+    <clipPath id="glitch-slits-2">
+      <rect x="0" y="124" width="750" height="22"/>
+      <rect x="0" y="260" width="750" height="28"/>
+      <rect x="0" y="406" width="750" height="24"/>
+    </clipPath>
+    <clipPath id="glitch-slits-3">
+      <rect x="0" y="96" width="750" height="26"/>
+      <rect x="0" y="290" width="750" height="32"/>
+      <rect x="0" y="432" width="750" height="18"/>
+    </clipPath>
+    <clipPath id="glitch-slits-4">
+      <rect x="0" y="110" width="750" height="24"/>
+      <rect x="0" y="272" width="750" height="30"/>
+      <rect x="0" y="412" width="750" height="22"/>
+    </clipPath>
+  </defs>
+
+  <rect x="0" y="0" width="750" height="9872" fill="#FAF8F5"/>
+
+  <g transform="translate(0,26)">
+    <path d="M 152 54 Q 290 44 596 56 Q 608 62 590 68 Q 300 60 146 66 Z" fill="#FFF3CD" opacity="0.88"/>
+    <path d="M 56 118 Q 320 106 694 120 Q 704 126 684 132 Q 330 124 48 130 Z" fill="#E07A5F" opacity="0.18"/>
+    <text x="375" y="58" font-family="'STZhongsong', 'Songti SC', 'Kaiti', 'STKaiti', serif" font-size="44" font-weight="normal" letter-spacing="3" fill="#1E3A5F" text-anchor="middle">你是从什么时候起，</text>
+    <text x="375" y="120" font-family="'STZhongsong', 'Songti SC', 'Kaiti', 'STKaiti', serif" font-size="39" font-weight="normal" letter-spacing="2.2" fill="#1E3A5F" text-anchor="middle">发觉十二月的校园忽然变匆匆的？</text>
+  </g>
+
+  
+  <!-- Glitch Guide Pill (y=182, h=50) -->
+  <g transform="translate(0,182)">
+    <rect x="24" y="3" width="702" height="46" rx="23" fill="#1E3A5F" opacity="0.06" transform="translate(0,3)"/>
+    <rect x="24" y="0" width="702" height="48" rx="24" fill="#FFFFFF" stroke="#D8E1EB" stroke-width="1.8"/>
+    <rect x="34" y="9" width="6" height="30" rx="3" fill="#00F5D4"/>
+    <rect x="710" y="9" width="6" height="30" rx="3" fill="#FF0054"/>
+    <text x="373" y="31" fill="#00F5D4" opacity="0.55" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 检测到画面「渲染错误」，点一下查看十二月的自习室
+      <animate attributeName="x" values="373;373;370;376;373" keyTimes="0;0.74;0.77;0.80;1" dur="2.2s" repeatCount="indefinite"/>
+    </text>
+    <text x="377" y="31" fill="#FF0054" opacity="0.45" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 检测到画面「渲染错误」，点一下查看十二月的自习室
+      <animate attributeName="x" values="377;377;380;374;377" keyTimes="0;0.74;0.77;0.80;1" dur="2.2s" repeatCount="indefinite"/>
+    </text>
+    <text x="375" y="31" fill="#1E3A5F" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 检测到画面「渲染错误」，点一下查看十二月的自习室</text>
+  </g>
+  
+  <!-- ==================== SCENE 1 (#scene-1, y=248, 750x560) ==================== -->
+  <g id="scene-1" transform="translate(0,248)">
+    <g mask="url(#vignette-560)">
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="0 0; -16 0; 14 0; -8 0; 0 0" keyTimes="0;0.25;0.5;0.75;1" dur="0.34s" begin="hitScene1.click+0.12s" fill="freeze"/>
+        <image id="img-1B" href="./images/1B.png" xlink:href="./images/1B.png" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+      </g>
+    </g>
+
+    <g id="bubbles-1">
+      
+      <g transform="translate(148.0,61.0)">
+        <g opacity="0">
+          <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="hitScene1.click+0.35s" fill="freeze"/>
+          <animateTransform attributeName="transform" type="scale" from="0.85" to="1" dur="0.32s" begin="hitScene1.click+0.35s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/>
+          <rect x="-119.0" y="-32.0" width="244" height="70" rx="18" fill="#1E3A5F" opacity="0.13"/>
+          <polygon points="-58.0,31.0 -34.0,31.0 -66.0,53.0" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="-122.0" y="-35.0" width="244" height="70" rx="18" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2"/>
+          <rect x="-117.0" y="-30.0" width="234" height="60" rx="13" fill="#FFFFFF"/>
+          <text font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="19.5" font-weight="bold" fill="#1E3A5F" text-anchor="middle"><tspan x="0" y="-6.0">“刚从万人食堂吃完过来，</tspan><tspan x="0" y="20.0">占到靠窗位了！”</tspan></text>
+        </g>
+      </g>
+
+      <g transform="translate(600.0,169.0)">
+        <g opacity="0">
+          <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="hitScene1.click+0.45s" fill="freeze"/>
+          <animateTransform attributeName="transform" type="scale" from="0.85" to="1" dur="0.32s" begin="hitScene1.click+0.45s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/>
+          <rect x="-121.0" y="-32.0" width="248" height="70" rx="18" fill="#1E3A5F" opacity="0.13"/>
+          <polygon points="-78.0,31.0 -54.0,31.0 -94.0,53.0" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="-124.0" y="-35.0" width="248" height="70" rx="18" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2"/>
+          <rect x="-119.0" y="-30.0" width="238" height="60" rx="13" fill="#FFFFFF"/>
+          <text font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="19.5" font-weight="bold" fill="#1E3A5F" text-anchor="middle"><tspan x="0" y="-6.0">“这句听力连读</tspan><tspan x="0" y="20.0">又没听清…🤔”</tspan></text>
+        </g>
+      </g>
+
+      <g transform="translate(154.0,469.0)">
+        <g opacity="0">
+          <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="hitScene1.click+0.55s" fill="freeze"/>
+          <animateTransform attributeName="transform" type="scale" from="0.85" to="1" dur="0.32s" begin="hitScene1.click+0.55s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/>
+          <rect x="-121.0" y="-32.0" width="248" height="70" rx="18" fill="#1E3A5F" opacity="0.13"/>
+          <polygon points="34.0,-31.0 58.0,-31.0 68.0,-53.0" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="-124.0" y="-35.0" width="248" height="70" rx="18" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2"/>
+          <rect x="-119.0" y="-30.0" width="238" height="60" rx="13" fill="#FFFFFF"/>
+          <text font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="19.5" font-weight="bold" fill="#1E3A5F" text-anchor="middle"><tspan x="0" y="-6.0">“还剩最后两天，</tspan><tspan x="0" y="20.0">再过一遍高频词！”</tspan></text>
+        </g>
+      </g>
+    </g>
+
+    <g mask="url(#vignette-560)">
+      <g id="layer-1A">
+        <animateTransform attributeName="transform" type="translate" values="0 0; -20 0; 22 0; -8 0; 0 0" keyTimes="0;0.3;0.6;0.85;1" dur="0.18s" begin="hitScene1.click" fill="freeze"/>
+        <animate attributeName="opacity" from="1" to="0" dur="0.25s" begin="hitScene1.click+0.15s" fill="freeze"/>
+        <image id="img-1A" href="./images/_glitch_gif/1A_glitch.gif" xlink:href="./images/_glitch_gif/1A_glitch.gif" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+      </g>
+    </g>
+
+    <g mask="url(#vignette-560)">
+      <g>
+        <animate attributeName="opacity" from="1" to="0" dur="0.12s" begin="hitScene1.click+0.16s" fill="freeze"/>
+        <g clip-path="url(#glitch-slits-1)" filter="url(#rgb-split)" opacity="0">
+          <animate attributeName="opacity" values="0;0;0.95;0.15;0.9;0;0.85;0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="translate" values="0 0;0 0;-14 0;16 0;-8 0;0 0;12 0;0 0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <image href="./images/1B.png" xlink:href="./images/1B.png" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+        </g>
+        <g opacity="0">
+          <animate attributeName="opacity" values="0;0;0.85;0;0.7;0;0.65;0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <rect x="0" y="114" width="750" height="4" fill="#00F5D4"/>
+          <rect x="0" y="294" width="750" height="5" fill="#FF0054"/>
+          <rect x="0" y="422" width="750" height="3" fill="#00F5D4"/>
+        </g>
+      </g>
+      
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;0.92;0.2;0.95;0;0.85;0" keyTimes="0;0.68;0.71;0.74;0.78;0.85;0.90;1" dur="2.16s" repeatCount="indefinite"/>
+        <animate attributeName="display" to="none" dur="0.01s" begin="hitScene1.click" fill="freeze"/>
+        <rect x="518" y="20" width="206" height="28" rx="6" fill="#0D1B2A" fill-opacity="0.82" stroke="#00F5D4" stroke-width="1.4"/>
+        <circle cx="534" cy="34" r="4" fill="#FF0054"/>
+        <text x="546" y="39" fill="#00F5D4" font-family="'Courier New', 'Menlo', monospace" font-size="13.5" font-weight="bold">ERR_01 · RENDER_DESYNC</text>
+      </g>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0.95;0.25;0.9;0.15;0" keyTimes="0;0.18;0.36;0.56;0.78;1" dur="0.38s" begin="hitScene1.click" fill="freeze"/>
+        <rect x="0" y="0" width="750" height="560" fill="#E0FFFF" opacity="0.52"/>
+        <rect x="0" y="76" width="750" height="26" fill="#00F5D4" opacity="0.82"/>
+        <rect x="0" y="198" width="750" height="38" fill="#FF0054" opacity="0.72"/>
+        <rect x="0" y="328" width="750" height="22" fill="#00F5D4" opacity="0.85"/>
+        <rect x="0" y="446" width="750" height="32" fill="#FF0054" opacity="0.70"/>
+      </g>
+    </g>
+
+    <rect id="hitScene1" x="0" y="0" width="750" height="560" fill="#000000" fill-opacity="0.001" pointer-events="all" style="cursor:pointer;">
+      <set attributeName="display" to="none" begin="hitScene1.click+0.2s" fill="freeze"/>
+    </rect>
+    
+    <!-- ACT 1 EXCLUSIVE HIDDEN EASTER EGG: Official 蓝鲸灵 -->
+    <g id="whale-egg-group">
+      <g>
+        <animate attributeName="opacity" from="1" to="0" dur="0.25s" begin="hitWhaleEgg.click" fill="freeze"/>
+        <rect x="526" y="332" width="160" height="184" rx="18" fill="none" stroke="#00F5D4" stroke-width="2.6" stroke-dasharray="8 5">
+          <animate attributeName="opacity" values="0.25;0.95;0.25;0.85;0.25" keyTimes="0;0.42;0.5;0.62;1" dur="1.8s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="544" y="314" width="124" height="28" rx="14" fill="#1E3A5F" stroke="#00F5D4" stroke-width="1.6"/>
+        <text x="606" y="333" fill="#00F5D4" font-family="'Courier New', 'Menlo', monospace" font-size="15" font-weight="bold" text-anchor="middle">⚡ 异常信号</text>
+      </g>
+      <circle cx="606" cy="422" r="14" fill="#FFF3CD" opacity="0">
+        <animate attributeName="opacity" values="0;0.95;0" keyTimes="0;0.3;1" dur="0.55s" begin="hitWhaleEgg.click" fill="freeze"/>
+        <animate attributeName="r" from="14" to="110" dur="0.55s" begin="hitWhaleEgg.click" fill="freeze"/>
+      </circle>
+      <g opacity="0">
+        <animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="hitWhaleEgg.click+0.12s" fill="freeze"/>
+        <g>
+          <animateTransform attributeName="transform" type="translate" values="0 0; 0 -10; 0 0" dur="2.4s" repeatCount="indefinite"/>
+          <ellipse cx="606" cy="272" rx="80" ry="84" fill="#00F5D4" opacity="0.18"/>
+          <image href="./images/whale-fairy.png" xlink:href="./images/whale-fairy.png" x="526" y="186" width="160" height="174" preserveAspectRatio="xMidYMid meet"/>
+          <path d="M 526 218 L 529 226 L 537 229 L 529 232 L 526 240 L 523 232 L 515 229 L 523 226 Z" fill="#F4A261"/>
+          <path d="M 678 206 L 680 212 L 686 214 L 680 216 L 678 222 L 676 216 L 670 214 L 676 212 Z" fill="#00F5D4"/>
+        </g>
+        <g transform="translate(384, 152)">
+          <rect x="-136" y="-44" width="272" height="88" rx="18" fill="#1E3A5F" opacity="0.14" transform="translate(3,3)"/>
+          <polygon points="118,18 136,30 156,50" fill="#FFF9EE" stroke="#2A9D8F" stroke-width="2.2" stroke-linejoin="round"/>
+          <rect x="-136" y="-44" width="272" height="88" rx="18" fill="#FFF9EE" stroke="#2A9D8F" stroke-width="2.2"/>
+          <rect x="-131" y="-39" width="262" height="78" rx="14" fill="#FFF9EE"/>
+          <text font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="18.5" font-weight="bold" fill="#1E3A5F" text-anchor="middle">
+            <tspan x="0" y="-15">“呜哇，被你发现啦！</tspan>
+            <tspan x="0" y="9">最后两天，蓝鲸灵陪你把</tspan>
+            <tspan x="0" y="33">106 频道守得稳稳的～”</tspan>
+          </text>
+        </g>
+      </g>
+      <rect id="hitWhaleEgg" x="524" y="314" width="164" height="204" fill="#000000" fill-opacity="0.001" pointer-events="all" style="cursor:pointer;"/>
+    </g>
+  </g>
+  
+  <g transform="translate(0,836)">
+    <rect x="44" y="6" width="662" height="474" rx="24" fill="#1E3A5F" opacity="0.045"/>
+    <rect x="44" y="0" width="662" height="474" rx="24" fill="#FFFFFF" stroke="#E6DED0" stroke-width="1.8"/>
+    <rect x="86" y="32" width="214" height="34" rx="17" fill="#EAF6F3"/>
+    <text x="193" y="55" fill="#2A9D8F" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="17.5" font-weight="bold" letter-spacing="1.2" text-anchor="middle">01 · 傍晚与早读</text>
+    <line x1="88" y1="84" x2="486" y2="84" stroke="#E6DED0" stroke-width="1.4" stroke-dasharray="5 5"/>
+    
+    <g transform="translate(550,36)" opacity="0.9">
+      <path d="M 0 22 Q 22 -4 52 12 Q 28 36 0 22 Z" fill="#2A9D8F" stroke="#1E3A5F" stroke-width="1.8"/>
+      <path d="M 4 21 Q 26 15 46 13" fill="none" stroke="#FAF8F5" stroke-width="1.4"/>
+      <path d="M 52 62 Q 78 44 98 68 Q 70 84 52 62 Z" fill="#52B788" stroke="#1E3A5F" stroke-width="1.8"/>
+      <path d="M 56 63 Q 74 62 92 67" fill="none" stroke="#FAF8F5" stroke-width="1.3"/>
+      <text x="72" y="26" fill="#E07A5F" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="30" font-weight="bold">♪</text>
+      <text x="16" y="96" fill="#1E3A5F" opacity="0.46" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="22">♫</text>
+    </g>
+    <text font-family="Kaiti, STKaiti, 'LXGW WenKai', 'BiauKai', 'Songti SC', serif" font-size="30.5" letter-spacing="1.3" fill="#2B2D42" text-anchor="start"><tspan x="88" y="136">是某个寻常傍晚，</tspan><tspan x="88" y="188">靠窗那排总空着的座位，</tspan><tspan x="88" y="240">不知何时坐满了人；</tspan><tspan x="88" y="314">还是清晨推开阳台门，</tspan><tspan x="88" y="366">听见楼下林荫道边，</tspan><tspan x="88" y="418">飘来一阵压低声音的早读？</tspan></text>
+    <g transform="translate(616,448)" opacity="0.5">
+      <circle cx="0" cy="0" r="3.2" fill="#2A9D8F"/>
+      <circle cx="15" cy="0" r="3.2" fill="#2A9D8F" opacity="0.65"/>
+      <circle cx="30" cy="0" r="3.2" fill="#2A9D8F" opacity="0.35"/>
+    </g>
+  </g>
+
+  
+  <!-- Glitch Guide Pill (y=1358, h=50) -->
+  <g transform="translate(0,1358)">
+    <rect x="24" y="3" width="702" height="46" rx="23" fill="#1E3A5F" opacity="0.06" transform="translate(0,3)"/>
+    <rect x="24" y="0" width="702" height="48" rx="24" fill="#FFFFFF" stroke="#D8E1EB" stroke-width="1.8"/>
+    <rect x="34" y="9" width="6" height="30" rx="3" fill="#00F5D4"/>
+    <rect x="710" y="9" width="6" height="30" rx="3" fill="#FF0054"/>
+    <text x="373" y="31" fill="#00F5D4" opacity="0.55" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 晨间画面信号出现波动，点一下看看楼下林荫道
+      <animate attributeName="x" values="373;373;370;376;373" keyTimes="0;0.74;0.77;0.80;1" dur="2.2s" repeatCount="indefinite"/>
+    </text>
+    <text x="377" y="31" fill="#FF0054" opacity="0.45" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 晨间画面信号出现波动，点一下看看楼下林荫道
+      <animate attributeName="x" values="377;377;380;374;377" keyTimes="0;0.74;0.77;0.80;1" dur="2.2s" repeatCount="indefinite"/>
+    </text>
+    <text x="375" y="31" fill="#1E3A5F" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 晨间画面信号出现波动，点一下看看楼下林荫道</text>
+  </g>
+  
+  <!-- ==================== SCENE 2 (#scene-2, y=1424, 750x560) ==================== -->
+  <g id="scene-2" transform="translate(0,1424)">
+    <g mask="url(#vignette-560)">
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="0 0; -16 0; 14 0; -8 0; 0 0" keyTimes="0;0.25;0.5;0.75;1" dur="0.34s" begin="hitScene2.click+0.12s" fill="freeze"/>
+        <image id="img-2B" href="./images/2B.png" xlink:href="./images/2B.png" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+      </g>
+    </g>
+
+    <g id="bubbles-2">
+      
+      <g transform="translate(148.0,61.0)">
+        <g opacity="0">
+          <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="hitScene2.click+0.35s" fill="freeze"/>
+          <animateTransform attributeName="transform" type="scale" from="0.85" to="1" dur="0.32s" begin="hitScene2.click+0.35s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/>
+          <rect x="-119.0" y="-32.0" width="244" height="70" rx="18" fill="#1E3A5F" opacity="0.13"/>
+          <polygon points="-58.0,31.0 -34.0,31.0 -66.0,53.0" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="-122.0" y="-35.0" width="244" height="70" rx="18" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2"/>
+          <rect x="-117.0" y="-30.0" width="234" height="60" rx="13" fill="#FFFFFF"/>
+          <text font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="19.5" font-weight="bold" fill="#1E3A5F" text-anchor="middle"><tspan x="0" y="-6.0">“这组固定搭配</tspan><tspan x="0" y="20.0">昨天刚做错过！”</tspan></text>
+        </g>
+      </g>
+
+      <g transform="translate(600.0,169.0)">
+        <g opacity="0">
+          <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="hitScene2.click+0.45s" fill="freeze"/>
+          <animateTransform attributeName="transform" type="scale" from="0.85" to="1" dur="0.32s" begin="hitScene2.click+0.45s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/>
+          <rect x="-121.0" y="-32.0" width="248" height="70" rx="18" fill="#1E3A5F" opacity="0.13"/>
+          <polygon points="-78.0,31.0 -54.0,31.0 -94.0,53.0" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="-124.0" y="-35.0" width="248" height="70" rx="18" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2"/>
+          <rect x="-119.0" y="-30.0" width="238" height="60" rx="13" fill="#FFFFFF"/>
+          <text font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="19.5" font-weight="bold" fill="#1E3A5F" text-anchor="middle"><tspan x="0" y="-6.0">“早起二十分钟，</tspan><tspan x="0" y="20.0">脑子果然清醒好多”</tspan></text>
+        </g>
+      </g>
+
+      <g transform="translate(154.0,469.0)">
+        <g opacity="0">
+          <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="hitScene2.click+0.55s" fill="freeze"/>
+          <animateTransform attributeName="transform" type="scale" from="0.85" to="1" dur="0.32s" begin="hitScene2.click+0.55s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/>
+          <rect x="-121.0" y="-32.0" width="248" height="70" rx="18" fill="#1E3A5F" opacity="0.13"/>
+          <polygon points="34.0,-31.0 58.0,-31.0 68.0,-53.0" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="-124.0" y="-35.0" width="248" height="70" rx="18" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2"/>
+          <rect x="-119.0" y="-30.0" width="238" height="60" rx="13" fill="#FFFFFF"/>
+          <text font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="19.5" font-weight="bold" fill="#1E3A5F" text-anchor="middle"><tspan x="0" y="-6.0">“声音放轻点，别吵醒</tspan><tspan x="0" y="20.0">一楼还在睡的室友哈哈”</tspan></text>
+        </g>
+      </g>
+    </g>
+
+    <g mask="url(#vignette-560)">
+      <g id="layer-2A">
+        <animateTransform attributeName="transform" type="translate" values="0 0; -20 0; 22 0; -8 0; 0 0" keyTimes="0;0.3;0.6;0.85;1" dur="0.18s" begin="hitScene2.click" fill="freeze"/>
+        <animate attributeName="opacity" from="1" to="0" dur="0.25s" begin="hitScene2.click+0.15s" fill="freeze"/>
+        <image id="img-2A" href="./images/_glitch_gif/2A_glitch.gif" xlink:href="./images/_glitch_gif/2A_glitch.gif" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+      </g>
+    </g>
+
+    <g mask="url(#vignette-560)">
+      <g>
+        <animate attributeName="opacity" from="1" to="0" dur="0.12s" begin="hitScene2.click+0.16s" fill="freeze"/>
+        <g clip-path="url(#glitch-slits-2)" filter="url(#rgb-split)" opacity="0">
+          <animate attributeName="opacity" values="0;0;0.95;0.15;0.9;0;0.85;0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="translate" values="0 0;0 0;-14 0;16 0;-8 0;0 0;12 0;0 0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <image href="./images/2B.png" xlink:href="./images/2B.png" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+        </g>
+        <g opacity="0">
+          <animate attributeName="opacity" values="0;0;0.85;0;0.7;0;0.65;0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <rect x="0" y="114" width="750" height="4" fill="#00F5D4"/>
+          <rect x="0" y="294" width="750" height="5" fill="#FF0054"/>
+          <rect x="0" y="422" width="750" height="3" fill="#00F5D4"/>
+        </g>
+      </g>
+      
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;0.92;0.2;0.95;0;0.85;0" keyTimes="0;0.68;0.71;0.74;0.78;0.85;0.90;1" dur="2.16s" repeatCount="indefinite"/>
+        <animate attributeName="display" to="none" dur="0.01s" begin="hitScene2.click" fill="freeze"/>
+        <rect x="518" y="20" width="206" height="28" rx="6" fill="#0D1B2A" fill-opacity="0.82" stroke="#00F5D4" stroke-width="1.4"/>
+        <circle cx="534" cy="34" r="4" fill="#FF0054"/>
+        <text x="546" y="39" fill="#00F5D4" font-family="'Courier New', 'Menlo', monospace" font-size="13.5" font-weight="bold">ERR_02 · SIGNAL_TEAR</text>
+      </g>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0.95;0.25;0.9;0.15;0" keyTimes="0;0.18;0.36;0.56;0.78;1" dur="0.38s" begin="hitScene2.click" fill="freeze"/>
+        <rect x="0" y="0" width="750" height="560" fill="#E0FFFF" opacity="0.52"/>
+        <rect x="0" y="76" width="750" height="26" fill="#00F5D4" opacity="0.82"/>
+        <rect x="0" y="198" width="750" height="38" fill="#FF0054" opacity="0.72"/>
+        <rect x="0" y="328" width="750" height="22" fill="#00F5D4" opacity="0.85"/>
+        <rect x="0" y="446" width="750" height="32" fill="#FF0054" opacity="0.70"/>
+      </g>
+    </g>
+
+    <rect id="hitScene2" x="0" y="0" width="750" height="560" fill="#000000" fill-opacity="0.001" pointer-events="all" style="cursor:pointer;">
+      <set attributeName="display" to="none" begin="hitScene2.click+0.2s" fill="freeze"/>
+    </rect>
+    
+  </g>
+  
+  <g transform="translate(0,2012)">
+    <rect x="44" y="6" width="662" height="682" rx="24" fill="#1E3A5F" opacity="0.045"/>
+    <rect x="44" y="0" width="662" height="682" rx="24" fill="#FFFBF7" stroke="#ECDAD0" stroke-width="1.8"/>
+    <rect x="86" y="32" width="214" height="34" rx="17" fill="#FCECE6"/>
+    <text x="193" y="55" fill="#E07A5F" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="17.5" font-weight="bold" letter-spacing="1.2" text-anchor="middle">02 · 划圈的周六</text>
+    <line x1="88" y1="84" x2="486" y2="84" stroke="#ECDAD0" stroke-width="1.4" stroke-dasharray="5 5"/>
+    
+    <g transform="translate(578,34)">
+      <rect x="3" y="4" width="76" height="82" rx="12" fill="#1E3A5F" opacity="0.1"/>
+      <rect x="0" y="0" width="76" height="82" rx="12" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2.2"/>
+      <rect x="0" y="0" width="76" height="25" rx="9" fill="#E07A5F" stroke="#1E3A5F" stroke-width="1.8"/>
+      <text x="38" y="18" fill="#FFFFFF" font-family="'Courier New', 'Menlo', monospace" font-size="14" font-weight="bold" text-anchor="middle">DEC</text>
+      <circle cx="38" cy="54" r="20" fill="none" stroke="#E07A5F" stroke-width="2.4" stroke-dasharray="4 2"/>
+      <text x="38" y="61" fill="#1E3A5F" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="18.5" font-weight="bold" text-anchor="middle">周六</text>
+      <text x="-8" y="124" fill="#2A9D8F" opacity="0.72" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="19" transform="rotate(-9 -8 124)">however</text>
+      <text x="0" y="162" fill="#E07A5F" opacity="0.68" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="19" transform="rotate(7 0 162)">although</text>
+    </g>
+    <text font-family="Kaiti, STKaiti, 'LXGW WenKai', 'BiauKai', 'Songti SC', serif" font-size="30.5" letter-spacing="1.3" fill="#2B2D42" text-anchor="start"><tspan x="88" y="136">又或者，不需要看别人。</tspan><tspan x="88" y="188">只是晚风吹过教学楼，</tspan><tspan x="88" y="240">你低头看了一眼手机日历——</tspan><tspan x="88" y="292">指尖在画了圈的周六停顿两秒，</tspan><tspan x="88" y="344">心里轻轻“咯噔”一下。</tspan><tspan x="88" y="418">长难句卡壳时的叹气、</tspan><tspan x="88" y="470">漏听转折时的懊恼，还有打印店里，</tspan><tspan x="88" y="522">那张还带着碳粉温热的准考证，</tspan><tspan x="88" y="574">都在提醒你：</tspan><tspan x="88" y="626">这一天，真的走到眼前了。</tspan></text>
+    <g transform="translate(616,656)" opacity="0.5">
+      <circle cx="0" cy="0" r="3.2" fill="#E07A5F"/>
+      <circle cx="15" cy="0" r="3.2" fill="#E07A5F" opacity="0.65"/>
+      <circle cx="30" cy="0" r="3.2" fill="#E07A5F" opacity="0.35"/>
+    </g>
+  </g>
+
+  
+  <!-- Glitch Guide Pill (y=2742, h=50) -->
+  <g transform="translate(0,2742)">
+    <rect x="24" y="3" width="702" height="46" rx="23" fill="#1E3A5F" opacity="0.06" transform="translate(0,3)"/>
+    <rect x="24" y="0" width="702" height="48" rx="24" fill="#FFFFFF" stroke="#D8E1EB" stroke-width="1.8"/>
+    <rect x="34" y="9" width="6" height="30" rx="3" fill="#00F5D4"/>
+    <rect x="710" y="9" width="6" height="30" rx="3" fill="#FF0054"/>
+    <text x="373" y="31" fill="#00F5D4" opacity="0.55" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 书桌图层发生重叠异常，点击揭开考前最后一晚的桌面
+      <animate attributeName="x" values="373;373;370;376;373" keyTimes="0;0.74;0.77;0.80;1" dur="2.2s" repeatCount="indefinite"/>
+    </text>
+    <text x="377" y="31" fill="#FF0054" opacity="0.45" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 书桌图层发生重叠异常，点击揭开考前最后一晚的桌面
+      <animate attributeName="x" values="377;377;380;374;377" keyTimes="0;0.74;0.77;0.80;1" dur="2.2s" repeatCount="indefinite"/>
+    </text>
+    <text x="375" y="31" fill="#1E3A5F" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 书桌图层发生重叠异常，点击揭开考前最后一晚的桌面</text>
+  </g>
+  
+  <!-- ==================== SCENE 3 (#scene-3, y=2808, 750x560) ==================== -->
+  <g id="scene-3" transform="translate(0,2808)">
+    <g mask="url(#vignette-560)">
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="0 0; -16 0; 14 0; -8 0; 0 0" keyTimes="0;0.25;0.5;0.75;1" dur="0.34s" begin="hitScene3.click+0.12s" fill="freeze"/>
+        <image id="img-3B" href="./images/3B.png" xlink:href="./images/3B.png" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+      </g>
+    </g>
+
+    <g id="bubbles-3">
+      
+      <g transform="translate(148.0,61.0)">
+        <g opacity="0">
+          <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="hitScene3.click+0.35s" fill="freeze"/>
+          <animateTransform attributeName="transform" type="scale" from="0.85" to="1" dur="0.32s" begin="hitScene3.click+0.35s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/>
+          <rect x="-119.0" y="-32.0" width="244" height="70" rx="18" fill="#1E3A5F" opacity="0.13"/>
+          <polygon points="-58.0,31.0 -34.0,31.0 -66.0,53.0" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="-122.0" y="-35.0" width="244" height="70" rx="18" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2"/>
+          <rect x="-117.0" y="-30.0" width="234" height="60" rx="13" fill="#FFFFFF"/>
+          <text font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="19.5" font-weight="bold" fill="#1E3A5F" text-anchor="middle"><tspan x="0" y="-6.0">“每个词都认识，</tspan><tspan x="0" y="20.0">连在一起怎么读不懂？”</tspan></text>
+        </g>
+      </g>
+
+      <g transform="translate(600.0,169.0)">
+        <g opacity="0">
+          <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="hitScene3.click+0.45s" fill="freeze"/>
+          <animateTransform attributeName="transform" type="scale" from="0.85" to="1" dur="0.32s" begin="hitScene3.click+0.45s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/>
+          <rect x="-121.0" y="-32.0" width="248" height="70" rx="18" fill="#1E3A5F" opacity="0.13"/>
+          <polygon points="-78.0,31.0 -54.0,31.0 -94.0,53.0" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="-124.0" y="-35.0" width="248" height="70" rx="18" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2"/>
+          <rect x="-119.0" y="-30.0" width="238" height="60" rx="13" fill="#FFFFFF"/>
+          <text font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="19.5" font-weight="bold" fill="#1E3A5F" text-anchor="middle"><tspan x="0" y="-6.0">“电池刚换新的，</tspan><tspan x="0" y="20.0">调频 106 信号满格！”</tspan></text>
+        </g>
+      </g>
+
+      <g transform="translate(154.0,469.0)">
+        <g opacity="0">
+          <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="hitScene3.click+0.55s" fill="freeze"/>
+          <animateTransform attributeName="transform" type="scale" from="0.85" to="1" dur="0.32s" begin="hitScene3.click+0.55s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/>
+          <rect x="-121.0" y="-32.0" width="248" height="70" rx="18" fill="#1E3A5F" opacity="0.13"/>
+          <polygon points="34.0,-31.0 58.0,-31.0 68.0,-53.0" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="-124.0" y="-35.0" width="248" height="70" rx="18" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2"/>
+          <rect x="-119.0" y="-30.0" width="238" height="60" rx="13" fill="#FFFFFF"/>
+          <text font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="19.5" font-weight="bold" fill="#1E3A5F" text-anchor="middle"><tspan x="0" y="-6.0">“准考证多打印了一张，</tspan><tspan x="0" y="20.0">分开放包里最稳妥”</tspan></text>
+        </g>
+      </g>
+    </g>
+
+    <g mask="url(#vignette-560)">
+      <g id="layer-3A">
+        <animateTransform attributeName="transform" type="translate" values="0 0; -20 0; 22 0; -8 0; 0 0" keyTimes="0;0.3;0.6;0.85;1" dur="0.18s" begin="hitScene3.click" fill="freeze"/>
+        <animate attributeName="opacity" from="1" to="0" dur="0.25s" begin="hitScene3.click+0.15s" fill="freeze"/>
+        <image id="img-3A" href="./images/_glitch_gif/3A_glitch.gif" xlink:href="./images/_glitch_gif/3A_glitch.gif" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+      </g>
+    </g>
+
+    <g mask="url(#vignette-560)">
+      <g>
+        <animate attributeName="opacity" from="1" to="0" dur="0.12s" begin="hitScene3.click+0.16s" fill="freeze"/>
+        <g clip-path="url(#glitch-slits-3)" filter="url(#rgb-split)" opacity="0">
+          <animate attributeName="opacity" values="0;0;0.95;0.15;0.9;0;0.85;0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="translate" values="0 0;0 0;-14 0;16 0;-8 0;0 0;12 0;0 0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <image href="./images/3B.png" xlink:href="./images/3B.png" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+        </g>
+        <g opacity="0">
+          <animate attributeName="opacity" values="0;0;0.85;0;0.7;0;0.65;0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <rect x="0" y="114" width="750" height="4" fill="#00F5D4"/>
+          <rect x="0" y="294" width="750" height="5" fill="#FF0054"/>
+          <rect x="0" y="422" width="750" height="3" fill="#00F5D4"/>
+        </g>
+      </g>
+      
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;0.92;0.2;0.95;0;0.85;0" keyTimes="0;0.68;0.71;0.74;0.78;0.85;0.90;1" dur="2.16s" repeatCount="indefinite"/>
+        <animate attributeName="display" to="none" dur="0.01s" begin="hitScene3.click" fill="freeze"/>
+        <rect x="518" y="20" width="206" height="28" rx="6" fill="#0D1B2A" fill-opacity="0.82" stroke="#00F5D4" stroke-width="1.4"/>
+        <circle cx="534" cy="34" r="4" fill="#FF0054"/>
+        <text x="546" y="39" fill="#00F5D4" font-family="'Courier New', 'Menlo', monospace" font-size="13.5" font-weight="bold">ERR_03 · LAYER_CLASH</text>
+      </g>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0.95;0.25;0.9;0.15;0" keyTimes="0;0.18;0.36;0.56;0.78;1" dur="0.38s" begin="hitScene3.click" fill="freeze"/>
+        <rect x="0" y="0" width="750" height="560" fill="#E0FFFF" opacity="0.52"/>
+        <rect x="0" y="76" width="750" height="26" fill="#00F5D4" opacity="0.82"/>
+        <rect x="0" y="198" width="750" height="38" fill="#FF0054" opacity="0.72"/>
+        <rect x="0" y="328" width="750" height="22" fill="#00F5D4" opacity="0.85"/>
+        <rect x="0" y="446" width="750" height="32" fill="#FF0054" opacity="0.70"/>
+      </g>
+    </g>
+
+    <rect id="hitScene3" x="0" y="0" width="750" height="560" fill="#000000" fill-opacity="0.001" pointer-events="all" style="cursor:pointer;">
+      <set attributeName="display" to="none" begin="hitScene3.click+0.2s" fill="freeze"/>
+    </rect>
+    
+  </g>
+  
+  <g transform="translate(0,3396)">
+    <rect x="44" y="6" width="662" height="630" rx="24" fill="#1E3A5F" opacity="0.045"/>
+    <rect x="44" y="0" width="662" height="630" rx="24" fill="#F8FCFB" stroke="#D6E6E3" stroke-width="1.8"/>
+    <rect x="86" y="32" width="214" height="34" rx="17" fill="#E4EEF5"/>
+    <text x="193" y="55" fill="#1E3A5F" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="17.5" font-weight="bold" letter-spacing="1.2" text-anchor="middle">03 · 最后一晚</text>
+    <line x1="88" y1="84" x2="486" y2="84" stroke="#D6E6E3" stroke-width="1.4" stroke-dasharray="5 5"/>
+    
+    <g transform="translate(538,32)">
+      <path d="M 0 32 Q 15 10 30 32 T 60 32 T 90 32 T 120 32" fill="none" stroke="#2A9D8F" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 10 48 Q 23 34 36 48 T 62 48 T 88 48 T 114 48" fill="none" stroke="#1E3A5F" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.45"/>
+      <rect x="8" y="64" width="110" height="34" rx="17" fill="#FFF3CD" stroke="#1E3A5F" stroke-width="2"/>
+      <text x="63" y="87" fill="#1E3A5F" font-family="'Courier New', 'Menlo', monospace" font-size="17.5" font-weight="bold" text-anchor="middle">FM 106.0</text>
+    </g>
+    <text font-family="Kaiti, STKaiti, 'LXGW WenKai', 'BiauKai', 'Songti SC', serif" font-size="30.5" letter-spacing="1.3" fill="#2B2D42" text-anchor="start"><tspan x="88" y="136">考前最后一晚，</tspan><tspan x="88" y="188">校园反而静了下来。</tspan><tspan x="88" y="240">走廊尽头调频 106 终于清晰，</tspan><tspan x="88" y="292">透明袋里三证与新电池排得整整齐齐。</tspan><tspan x="88" y="366">没有谁是真正“万无一失”上场的，</tspan><tspan x="88" y="418">但那些没有声张的早起与晚归、</tspan><tspan x="88" y="470">划掉又重写的草稿，</tspan><tspan x="88" y="522">早就悄悄把散落的碎片，</tspan><tspan x="88" y="574">拼成了此刻托住你的底气。</tspan></text>
+    <g transform="translate(616,604)" opacity="0.5">
+      <circle cx="0" cy="0" r="3.2" fill="#1E3A5F"/>
+      <circle cx="15" cy="0" r="3.2" fill="#1E3A5F" opacity="0.65"/>
+      <circle cx="30" cy="0" r="3.2" fill="#1E3A5F" opacity="0.35"/>
+    </g>
+  </g>
+
+  
+  <!-- Glitch Guide Pill (y=4074, h=50) -->
+  <g transform="translate(0,4074)">
+    <rect x="24" y="3" width="702" height="46" rx="23" fill="#1E3A5F" opacity="0.06" transform="translate(0,3)"/>
+    <rect x="24" y="0" width="702" height="48" rx="24" fill="#FFFFFF" stroke="#D8E1EB" stroke-width="1.8"/>
+    <rect x="34" y="9" width="6" height="30" rx="3" fill="#00F5D4"/>
+    <rect x="710" y="9" width="6" height="30" rx="3" fill="#FF0054"/>
+    <text x="373" y="31" fill="#00F5D4" opacity="0.55" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 终章画面待渲染，点击推开周六清晨的考场门
+      <animate attributeName="x" values="373;373;370;376;373" keyTimes="0;0.74;0.77;0.80;1" dur="2.2s" repeatCount="indefinite"/>
+    </text>
+    <text x="377" y="31" fill="#FF0054" opacity="0.45" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 终章画面待渲染，点击推开周六清晨的考场门
+      <animate attributeName="x" values="377;377;380;374;377" keyTimes="0;0.74;0.77;0.80;1" dur="2.2s" repeatCount="indefinite"/>
+    </text>
+    <text x="375" y="31" fill="#1E3A5F" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 终章画面待渲染，点击推开周六清晨的考场门</text>
+  </g>
+  
+  <!-- ==================== SCENE 4 (#scene-4, y=4140, 750x560) ==================== -->
+  <g id="scene-4" transform="translate(0,4140)">
+    <g mask="url(#vignette-560)">
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="0 0; -16 0; 14 0; -8 0; 0 0" keyTimes="0;0.25;0.5;0.75;1" dur="0.34s" begin="hitScene4.click+0.12s" fill="freeze"/>
+        <image id="img-4B" href="./images/4B.png" xlink:href="./images/4B.png" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+      </g>
+    </g>
+
+    <g id="bubbles-4">
+      
+      <g transform="translate(148.0,61.0)">
+        <g opacity="0">
+          <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="hitScene4.click+0.35s" fill="freeze"/>
+          <animateTransform attributeName="transform" type="scale" from="0.85" to="1" dur="0.32s" begin="hitScene4.click+0.35s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/>
+          <rect x="-119.0" y="-32.0" width="244" height="70" rx="18" fill="#1E3A5F" opacity="0.13"/>
+          <polygon points="-58.0,31.0 -34.0,31.0 -66.0,53.0" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="-122.0" y="-35.0" width="244" height="70" rx="18" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2"/>
+          <rect x="-117.0" y="-30.0" width="234" height="60" rx="13" fill="#FFFFFF"/>
+          <text font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="19.5" font-weight="bold" fill="#1E3A5F" text-anchor="middle"><tspan x="0" y="-6.0">“尚大楼这边早上的风</tspan><tspan x="0" y="20.0">好舒服，稳住了！”</tspan></text>
+        </g>
+      </g>
+
+      <g transform="translate(600.0,169.0)">
+        <g opacity="0">
+          <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="hitScene4.click+0.45s" fill="freeze"/>
+          <animateTransform attributeName="transform" type="scale" from="0.85" to="1" dur="0.32s" begin="hitScene4.click+0.45s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/>
+          <rect x="-121.0" y="-32.0" width="248" height="70" rx="18" fill="#1E3A5F" opacity="0.13"/>
+          <polygon points="-78.0,31.0 -54.0,31.0 -94.0,53.0" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="-124.0" y="-35.0" width="248" height="70" rx="18" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2"/>
+          <rect x="-119.0" y="-30.0" width="238" height="60" rx="13" fill="#FFFFFF"/>
+          <text font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="19.5" font-weight="bold" fill="#1E3A5F" text-anchor="middle"><tspan x="0" y="-6.0">“106 频道试音好清楚，</tspan><tspan x="0" y="20.0">一点杂音都没有”</tspan></text>
+        </g>
+      </g>
+
+      <g transform="translate(154.0,469.0)">
+        <g opacity="0">
+          <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="hitScene4.click+0.55s" fill="freeze"/>
+          <animateTransform attributeName="transform" type="scale" from="0.85" to="1" dur="0.32s" begin="hitScene4.click+0.55s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/>
+          <rect x="-121.0" y="-32.0" width="248" height="70" rx="18" fill="#1E3A5F" opacity="0.13"/>
+          <polygon points="34.0,-31.0 58.0,-31.0 68.0,-53.0" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="-124.0" y="-35.0" width="248" height="70" rx="18" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2"/>
+          <rect x="-119.0" y="-30.0" width="238" height="60" rx="13" fill="#FFFFFF"/>
+          <text font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="19.5" font-weight="bold" fill="#1E3A5F" text-anchor="middle"><tspan x="0" y="-6.0">“纸笔就位，</tspan><tspan x="0" y="20.0">按平时的节奏来！”</tspan></text>
+        </g>
+      </g>
+    </g>
+
+    <g mask="url(#vignette-560)">
+      <g id="layer-4A">
+        <animateTransform attributeName="transform" type="translate" values="0 0; -20 0; 22 0; -8 0; 0 0" keyTimes="0;0.3;0.6;0.85;1" dur="0.18s" begin="hitScene4.click" fill="freeze"/>
+        <animate attributeName="opacity" from="1" to="0" dur="0.25s" begin="hitScene4.click+0.15s" fill="freeze"/>
+        <image id="img-4A" href="./images/_glitch_gif/4A_glitch.gif" xlink:href="./images/_glitch_gif/4A_glitch.gif" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+      </g>
+    </g>
+
+    <g mask="url(#vignette-560)">
+      <g>
+        <animate attributeName="opacity" from="1" to="0" dur="0.12s" begin="hitScene4.click+0.16s" fill="freeze"/>
+        <g clip-path="url(#glitch-slits-4)" filter="url(#rgb-split)" opacity="0">
+          <animate attributeName="opacity" values="0;0;0.95;0.15;0.9;0;0.85;0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="translate" values="0 0;0 0;-14 0;16 0;-8 0;0 0;12 0;0 0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <image href="./images/4B.png" xlink:href="./images/4B.png" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+        </g>
+        <g opacity="0">
+          <animate attributeName="opacity" values="0;0;0.85;0;0.7;0;0.65;0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <rect x="0" y="114" width="750" height="4" fill="#00F5D4"/>
+          <rect x="0" y="294" width="750" height="5" fill="#FF0054"/>
+          <rect x="0" y="422" width="750" height="3" fill="#00F5D4"/>
+        </g>
+      </g>
+      
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;0.92;0.2;0.95;0;0.85;0" keyTimes="0;0.68;0.71;0.74;0.78;0.85;0.90;1" dur="2.16s" repeatCount="indefinite"/>
+        <animate attributeName="display" to="none" dur="0.01s" begin="hitScene4.click" fill="freeze"/>
+        <rect x="518" y="20" width="206" height="28" rx="6" fill="#0D1B2A" fill-opacity="0.82" stroke="#00F5D4" stroke-width="1.4"/>
+        <circle cx="534" cy="34" r="4" fill="#FF0054"/>
+        <text x="546" y="39" fill="#00F5D4" font-family="'Courier New', 'Menlo', monospace" font-size="13.5" font-weight="bold">ERR_04 · DOOR_SYNC</text>
+      </g>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0.95;0.25;0.9;0.15;0" keyTimes="0;0.18;0.36;0.56;0.78;1" dur="0.38s" begin="hitScene4.click" fill="freeze"/>
+        <rect x="0" y="0" width="750" height="560" fill="#E0FFFF" opacity="0.52"/>
+        <rect x="0" y="76" width="750" height="26" fill="#00F5D4" opacity="0.82"/>
+        <rect x="0" y="198" width="750" height="38" fill="#FF0054" opacity="0.72"/>
+        <rect x="0" y="328" width="750" height="22" fill="#00F5D4" opacity="0.85"/>
+        <rect x="0" y="446" width="750" height="32" fill="#FF0054" opacity="0.70"/>
+      </g>
+    </g>
+
+    <rect id="hitScene4" x="0" y="0" width="750" height="560" fill="#000000" fill-opacity="0.001" pointer-events="all" style="cursor:pointer;">
+      <set attributeName="display" to="none" begin="hitScene4.click+0.2s" fill="freeze"/>
+    </rect>
+    
+  </g>
+  
+  <g transform="translate(0,4732)">
+    <text x="375" y="46" font-family="Kaiti, STKaiti, 'LXGW WenKai', 'BiauKai', 'Songti SC', serif" font-size="32" letter-spacing="1.5" fill="#2B2D42" text-anchor="middle">把所有喧嚣都留在走廊的风里吧。</text>
+    <text x="375" y="112" font-family="Kaiti, STKaiti, 'LXGW WenKai', 'BiauKai', 'Songti SC', serif" font-size="38" font-weight="bold" letter-spacing="2.2" fill="#1E3A5F" text-anchor="middle">纸笔就位，风已起势，</text>
+    <path d="M 176 128 Q 200 118 224 128 T 272 128 T 320 128 T 368 128 T 416 128 T 464 128 T 512 128 T 566 128" fill="none" stroke="#E07A5F" stroke-width="3.6" stroke-linecap="round"/>
+    <text x="375" y="178" font-family="Kaiti, STKaiti, 'LXGW WenKai', 'BiauKai', 'Songti SC', serif" font-size="31" letter-spacing="1.2" fill="#2B2D42" text-anchor="middle">接下来的两个多小时，只管稳稳落下每一笔。</text>
+    <text x="375" y="252" font-family="Kaiti, STKaiti, 'LXGW WenKai', 'BiauKai', 'Songti SC', serif" font-size="30" font-weight="bold" letter-spacing="1" fill="#E07A5F" text-anchor="middle">周六顺利，集美大学轮机工程学院祝你一次通关！</text>
+  </g>
+
+  
+  <!-- ==================== ACT 5.1: CLEAN UNOBSTRUCTED BAG-CHECK (#scene-5, y=5056, 750x1020) ==================== -->
+  <g id="scene-5" transform="translate(0,5056)">
+    <g mask="url(#vignette-1000)">
+      <image id="img-5A" href="./images/5A.png" xlink:href="./images/5A.png" x="0" y="24" width="750" height="980" preserveAspectRatio="xMidYMid slice"/>
+    </g>
+    <g id="act5-whale-bubbles">
+      
+      <g opacity="1">
+        <set attributeName="opacity" to="0" begin="hitBag2.click; hitBag1.click; hitBag3.click" fill="freeze"/>
+        <rect x="132" y="26" width="446" height="74" rx="18" fill="#1E3A5F" opacity="0.09" transform="translate(3,3)"/>
+        <polygon points="484,96 512,96 530,136" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="132" y="26" width="446" height="74" rx="18" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2"/>
+        <rect x="137" y="31" width="436" height="64" rx="13" fill="#FFFFFF"/>
+        <text x="355" y="59" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="19.5" font-weight="bold" fill="#1E3A5F" text-anchor="middle">“考前手账打开啦！轻触左侧三件装备装袋，</text>
+        <text x="355" y="85" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="19.5" font-weight="bold" fill="#2A9D8F" text-anchor="middle">再往下滑，点开蓝鲸灵的三大考场锦囊～”</text>
+      </g>
+      <g opacity="0">
+        <set attributeName="opacity" to="1" begin="hitBag2.click" fill="freeze"/>
+        <set attributeName="opacity" to="0" begin="hitBag1.click; hitBag3.click" fill="freeze"/>
+        <rect x="132" y="26" width="446" height="74" rx="18" fill="#1E3A5F" opacity="0.1" transform="translate(3,3)"/>
+        <polygon points="484,96 512,96 530,136" fill="#FFF9EE" stroke="#E07A5F" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="132" y="26" width="446" height="74" rx="18" fill="#FFF9EE" stroke="#E07A5F" stroke-width="2"/>
+        <rect x="137" y="31" width="436" height="64" rx="13" fill="#FFF9EE"/>
+        <text x="355" y="59" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="20" font-weight="bold" fill="#1E3A5F" text-anchor="middle">“2B铅笔削好啦，两支黑色</text>
+        <text x="355" y="85" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="20" font-weight="bold" fill="#E07A5F" text-anchor="middle">签字笔和橡皮都在袋里！”</text>
+      </g>
+      <g opacity="0">
+        <set attributeName="opacity" to="1" begin="hitBag1.click" fill="freeze"/>
+        <set attributeName="opacity" to="0" begin="hitBag2.click; hitBag3.click" fill="freeze"/>
+        <rect x="132" y="26" width="446" height="74" rx="18" fill="#1E3A5F" opacity="0.1" transform="translate(3,3)"/>
+        <polygon points="484,96 512,96 530,136" fill="#FFF9EE" stroke="#E07A5F" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="132" y="26" width="446" height="74" rx="18" fill="#FFF9EE" stroke="#E07A5F" stroke-width="2"/>
+        <rect x="137" y="31" width="436" height="64" rx="13" fill="#FFF9EE"/>
+        <text x="355" y="59" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="20" font-weight="bold" fill="#1E3A5F" text-anchor="middle">“准考证多印一份分开放，</text>
+        <text x="355" y="85" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="20" font-weight="bold" fill="#E07A5F" text-anchor="middle">身份证和学生证也齐啦！”</text>
+      </g>
+      <g opacity="0">
+        <set attributeName="opacity" to="1" begin="hitBag3.click" fill="freeze"/>
+        <set attributeName="opacity" to="0" begin="hitBag2.click; hitBag1.click" fill="freeze"/>
+        <rect x="132" y="26" width="446" height="74" rx="18" fill="#1E3A5F" opacity="0.1" transform="translate(3,3)"/>
+        <polygon points="484,96 512,96 530,136" fill="#FFF9EE" stroke="#E07A5F" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="132" y="26" width="446" height="74" rx="18" fill="#FFF9EE" stroke="#E07A5F" stroke-width="2"/>
+        <rect x="137" y="31" width="436" height="64" rx="13" fill="#FFF9EE"/>
+        <text x="355" y="59" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="20" font-weight="bold" fill="#1E3A5F" text-anchor="middle">“调频 106 频道清晰无杂音，</text>
+        <text x="355" y="85" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="20" font-weight="bold" fill="#E07A5F" text-anchor="middle">备用五号电池也塞好咯！”</text>
+      </g>
+    </g>
+    <g id="act5-bag-check">
+      <rect x="26" y="230" width="212" height="36" rx="18" fill="#1E3A5F" fill-opacity="0.88"/>
+      <text x="132" y="255" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="18.5" font-weight="bold" fill="#FFF3CD" text-anchor="middle">👇 点击逐项装袋核对</text>
+      
+      <g>
+        <rect x="26" y="362" width="212" height="52" rx="26" fill="#FFFFFF" fill-opacity="0.88" stroke="#1E3A5F" stroke-width="2"/>
+        <text x="132" y="395" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="21" font-weight="bold" fill="#1E3A5F" text-anchor="middle">考试文具包</text>
+        <g transform="translate(232,368)">
+          <g opacity="0">
+            <animate attributeName="opacity" from="0" to="1" dur="0.22s" begin="hitBag2.click" fill="freeze"/>
+            <animateTransform attributeName="transform" type="scale" from="1.35" to="1" dur="0.28s" begin="hitBag2.click" fill="freeze"/>
+            <g transform="rotate(-10)">
+              <rect x="-46" y="-15" width="92" height="30" rx="15" fill="#E07A5F"/>
+              <text x="0" y="7" fill="#FFFFFF" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="17" font-weight="bold" text-anchor="middle">✓ 已就位</text>
+            </g>
+          </g>
+        </g>
+        <rect id="hitBag2" x="20" y="356" width="244" height="66" fill="#000000" fill-opacity="0.001" pointer-events="all" style="cursor:pointer;"/>
+      </g>
+      <g>
+        <rect x="26" y="548" width="212" height="52" rx="26" fill="#FFFFFF" fill-opacity="0.88" stroke="#1E3A5F" stroke-width="2"/>
+        <text x="132" y="581" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="21" font-weight="bold" fill="#1E3A5F" text-anchor="middle">证件三件套</text>
+        <g transform="translate(232,554)">
+          <g opacity="0">
+            <animate attributeName="opacity" from="0" to="1" dur="0.22s" begin="hitBag1.click" fill="freeze"/>
+            <animateTransform attributeName="transform" type="scale" from="1.35" to="1" dur="0.28s" begin="hitBag1.click" fill="freeze"/>
+            <g transform="rotate(-10)">
+              <rect x="-46" y="-15" width="92" height="30" rx="15" fill="#E07A5F"/>
+              <text x="0" y="7" fill="#FFFFFF" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="17" font-weight="bold" text-anchor="middle">✓ 已就位</text>
+            </g>
+          </g>
+        </g>
+        <rect id="hitBag1" x="20" y="542" width="244" height="66" fill="#000000" fill-opacity="0.001" pointer-events="all" style="cursor:pointer;"/>
+      </g>
+      <g>
+        <rect x="26" y="732" width="212" height="52" rx="26" fill="#FFFFFF" fill-opacity="0.88" stroke="#1E3A5F" stroke-width="2"/>
+        <text x="132" y="765" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="21" font-weight="bold" fill="#1E3A5F" text-anchor="middle">耳机 + 106试音</text>
+        <g transform="translate(232,738)">
+          <g opacity="0">
+            <animate attributeName="opacity" from="0" to="1" dur="0.22s" begin="hitBag3.click" fill="freeze"/>
+            <animateTransform attributeName="transform" type="scale" from="1.35" to="1" dur="0.28s" begin="hitBag3.click" fill="freeze"/>
+            <g transform="rotate(-10)">
+              <rect x="-46" y="-15" width="92" height="30" rx="15" fill="#E07A5F"/>
+              <text x="0" y="7" fill="#FFFFFF" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="17" font-weight="bold" text-anchor="middle">✓ 已就位</text>
+            </g>
+          </g>
+        </g>
+        <rect id="hitBag3" x="20" y="726" width="244" height="66" fill="#000000" fill-opacity="0.001" pointer-events="all" style="cursor:pointer;"/>
+      </g>
+    </g>
+  </g>
+
+  
+  <!-- Glitch Guide Pill (y=6100, h=50) -->
+  <g transform="translate(0,6100)">
+    <rect x="24" y="3" width="702" height="46" rx="23" fill="#1E3A5F" opacity="0.06" transform="translate(0,3)"/>
+    <rect x="24" y="0" width="702" height="48" rx="24" fill="#FFFFFF" stroke="#D8E1EB" stroke-width="1.8"/>
+    <rect x="34" y="9" width="6" height="30" rx="3" fill="#00F5D4"/>
+    <rect x="710" y="9" width="6" height="30" rx="3" fill="#FF0054"/>
+    <text x="373" y="31" fill="#00F5D4" opacity="0.55" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 锦囊一信号波动：点击切换听力稳节奏场景
+      <animate attributeName="x" values="373;373;370;376;373" keyTimes="0;0.74;0.77;0.80;1" dur="2.2s" repeatCount="indefinite"/>
+    </text>
+    <text x="377" y="31" fill="#FF0054" opacity="0.45" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 锦囊一信号波动：点击切换听力稳节奏场景
+      <animate attributeName="x" values="377;377;380;374;377" keyTimes="0;0.74;0.77;0.80;1" dur="2.2s" repeatCount="indefinite"/>
+    </text>
+    <text x="375" y="31" fill="#1E3A5F" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 锦囊一信号波动：点击切换听力稳节奏场景</text>
+  </g>
+  
+  <!-- ==================== SCENE 6 (#scene-6, y=6166, 750x560) ==================== -->
+  <g id="scene-6" transform="translate(0,6166)">
+    <g mask="url(#vignette-560)">
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="0 0; -16 0; 14 0; -8 0; 0 0" keyTimes="0;0.25;0.5;0.75;1" dur="0.34s" begin="hitScene6.click+0.12s" fill="freeze"/>
+        <image id="img-6B" href="./images/6B.png" xlink:href="./images/6B.png" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+      </g>
+    </g>
+
+    <g id="bubbles-6">
+      
+      <g transform="translate(141.0,58.0)">
+        <g opacity="0">
+          <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="hitScene6.click+0.32s" fill="freeze"/>
+          <animateTransform attributeName="transform" type="scale" from="0.85" to="1" dur="0.32s" begin="hitScene6.click+0.32s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/>
+          <rect x="-116.0" y="-31.0" width="238" height="68" rx="18" fill="#1E3A5F" opacity="0.13"/>
+          <polygon points="-45.0,30.0 -21.0,30.0 -53.0,52.0" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="-119.0" y="-34.0" width="238" height="68" rx="18" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2"/>
+          <rect x="-114.0" y="-29.0" width="228" height="58" rx="13" fill="#FFFFFF"/>
+          <text font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="19.5" font-weight="bold" fill="#1E3A5F" text-anchor="middle"><tspan x="0" y="-6.0">“漏听别回头，</tspan><tspan x="0" y="20.0">眼神直奔下一题！”</tspan></text>
+        </g>
+      </g>
+    </g>
+
+    <g mask="url(#vignette-560)">
+      <g id="layer-6A">
+        <animateTransform attributeName="transform" type="translate" values="0 0; -20 0; 22 0; -8 0; 0 0" keyTimes="0;0.3;0.6;0.85;1" dur="0.18s" begin="hitScene6.click" fill="freeze"/>
+        <animate attributeName="opacity" from="1" to="0" dur="0.25s" begin="hitScene6.click+0.15s" fill="freeze"/>
+        <image id="img-6A" href="./images/_glitch_gif/6A_glitch.gif" xlink:href="./images/_glitch_gif/6A_glitch.gif" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+      </g>
+    </g>
+
+    <g mask="url(#vignette-560)">
+      <g>
+        <animate attributeName="opacity" from="1" to="0" dur="0.12s" begin="hitScene6.click+0.16s" fill="freeze"/>
+        <g clip-path="url(#glitch-slits-2)" filter="url(#rgb-split)" opacity="0">
+          <animate attributeName="opacity" values="0;0;0.95;0.15;0.9;0;0.85;0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="translate" values="0 0;0 0;-14 0;16 0;-8 0;0 0;12 0;0 0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <image href="./images/6B.png" xlink:href="./images/6B.png" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+        </g>
+        <g opacity="0">
+          <animate attributeName="opacity" values="0;0;0.85;0;0.7;0;0.65;0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <rect x="0" y="114" width="750" height="4" fill="#00F5D4"/>
+          <rect x="0" y="294" width="750" height="5" fill="#FF0054"/>
+          <rect x="0" y="422" width="750" height="3" fill="#00F5D4"/>
+        </g>
+      </g>
+      
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;0.92;0.2;0.95;0;0.85;0" keyTimes="0;0.68;0.71;0.74;0.78;0.85;0.90;1" dur="2.16s" repeatCount="indefinite"/>
+        <animate attributeName="display" to="none" dur="0.01s" begin="hitScene6.click" fill="freeze"/>
+        <rect x="518" y="20" width="206" height="28" rx="6" fill="#0D1B2A" fill-opacity="0.82" stroke="#00F5D4" stroke-width="1.4"/>
+        <circle cx="534" cy="34" r="4" fill="#FF0054"/>
+        <text x="546" y="39" fill="#00F5D4" font-family="'Courier New', 'Menlo', monospace" font-size="13.5" font-weight="bold">ERR_06 · AUDIO_GLITCH</text>
+      </g>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0.95;0.25;0.9;0.15;0" keyTimes="0;0.18;0.36;0.56;0.78;1" dur="0.38s" begin="hitScene6.click" fill="freeze"/>
+        <rect x="0" y="0" width="750" height="560" fill="#E0FFFF" opacity="0.52"/>
+        <rect x="0" y="76" width="750" height="26" fill="#00F5D4" opacity="0.82"/>
+        <rect x="0" y="198" width="750" height="38" fill="#FF0054" opacity="0.72"/>
+        <rect x="0" y="328" width="750" height="22" fill="#00F5D4" opacity="0.85"/>
+        <rect x="0" y="446" width="750" height="32" fill="#FF0054" opacity="0.70"/>
+      </g>
+    </g>
+
+    <rect id="hitScene6" x="0" y="0" width="750" height="560" fill="#000000" fill-opacity="0.001" pointer-events="all" style="cursor:pointer;">
+      <set attributeName="display" to="none" begin="hitScene6.click+0.2s" fill="freeze"/>
+    </rect>
+    
+  </g>
+  
+  <!-- Dynamic Interactive Tip Card linked to #hitScene6 (y=6744, h=250) -->
+  <g transform="translate(0,6744)">
+    <rect x="44" y="6" width="662" height="240" rx="22" fill="#1E3A5F" opacity="0.05"/>
+    <rect x="44" y="0" width="662" height="240" rx="22" fill="#FFFFFF" stroke="#DCECE8" stroke-width="1.8"/>
+    <rect x="76" y="24" width="218" height="34" rx="17" fill="#FFFFFF" stroke="#2A9D8F" stroke-width="1.6"/>
+    <text x="185" y="47" fill="#2A9D8F" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="18.5" font-weight="bold" text-anchor="middle">🎧 锦囊 01 · 听力</text>
+    <text x="312" y="49" fill="#1E3A5F" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="22.5" font-weight="bold">放太快漏听一句怎么办？</text>
+    <line x1="76" y1="74" x2="674" y2="74" stroke="#DCECE8" stroke-width="1.2" opacity="0.85"/>
+    <!-- State A (Before clicking the scene above) -->
+    <g opacity="1">
+      <animate attributeName="opacity" from="1" to="0" dur="0.25s" begin="hitScene6.click+0.12s" fill="freeze"/>
+      <text x="375" y="169" fill="#5C6F84" font-family="Kaiti, STKaiti, 'LXGW WenKai', 'BiauKai', 'Songti SC', serif" font-size="25" text-anchor="middle">👆 点击上方波动画面，解锁蓝鲸灵听力节拍锦囊</text>
+    </g>
+    <!-- State B (Revealed simultaneously when clicking the scene above!) -->
+    <g opacity="0">
+      <animate attributeName="opacity" from="0" to="1" dur="0.35s" begin="hitScene6.click+0.25s" fill="freeze"/>
+      <text font-family="Kaiti, STKaiti, 'LXGW WenKai', 'BiauKai', 'Songti SC', serif" font-size="26.5" letter-spacing="1" fill="#1E3A5F"><tspan x="80" y="118">趁试音先圈选项里的名词和动词；漏听一句</tspan><tspan x="80" y="158">立刻凭第一直觉选，眼神马上去看下一题，</tspan><tspan x="80" y="198">听完一题顺手涂卡，千万别回头！</tspan></text>
+    </g>
+  </g>
+
+  
+  <!-- Glitch Guide Pill (y=7032, h=50) -->
+  <g transform="translate(0,7032)">
+    <rect x="24" y="3" width="702" height="46" rx="23" fill="#1E3A5F" opacity="0.06" transform="translate(0,3)"/>
+    <rect x="24" y="0" width="702" height="48" rx="24" fill="#FFFFFF" stroke="#D8E1EB" stroke-width="1.8"/>
+    <rect x="34" y="9" width="6" height="30" rx="3" fill="#00F5D4"/>
+    <rect x="710" y="9" width="6" height="30" rx="3" fill="#FF0054"/>
+    <text x="373" y="31" fill="#00F5D4" opacity="0.55" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 锦囊二信号波动：点击切换阅读排雷场景
+      <animate attributeName="x" values="373;373;370;376;373" keyTimes="0;0.74;0.77;0.80;1" dur="2.2s" repeatCount="indefinite"/>
+    </text>
+    <text x="377" y="31" fill="#FF0054" opacity="0.45" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 锦囊二信号波动：点击切换阅读排雷场景
+      <animate attributeName="x" values="377;377;380;374;377" keyTimes="0;0.74;0.77;0.80;1" dur="2.2s" repeatCount="indefinite"/>
+    </text>
+    <text x="375" y="31" fill="#1E3A5F" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 锦囊二信号波动：点击切换阅读排雷场景</text>
+  </g>
+  
+  <!-- ==================== SCENE 7 (#scene-7, y=7098, 750x560) ==================== -->
+  <g id="scene-7" transform="translate(0,7098)">
+    <g mask="url(#vignette-560)">
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="0 0; -16 0; 14 0; -8 0; 0 0" keyTimes="0;0.25;0.5;0.75;1" dur="0.34s" begin="hitScene7.click+0.12s" fill="freeze"/>
+        <image id="img-7B" href="./images/7B.png" xlink:href="./images/7B.png" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+      </g>
+    </g>
+
+    <g id="bubbles-7">
+      
+      <g transform="translate(598.0,58.0)">
+        <g opacity="0">
+          <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="hitScene7.click+0.32s" fill="freeze"/>
+          <animateTransform attributeName="transform" type="scale" from="0.85" to="1" dur="0.32s" begin="hitScene7.click+0.32s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/>
+          <rect x="-121.0" y="-31.0" width="248" height="68" rx="18" fill="#1E3A5F" opacity="0.13"/>
+          <polygon points="-28.0,30.0 -4.0,30.0 -32.0,52.0" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="-124.0" y="-34.0" width="248" height="68" rx="18" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2"/>
+          <rect x="-119.0" y="-29.0" width="238" height="58" rx="13" fill="#FFFFFF"/>
+          <text font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="19.5" font-weight="bold" fill="#1E3A5F" text-anchor="middle"><tspan x="0" y="-6.0">“留意克制词，</tspan><tspan x="0" y="20.0">避开绝对词！”</tspan></text>
+        </g>
+      </g>
+    </g>
+
+    <g mask="url(#vignette-560)">
+      <g id="layer-7A">
+        <animateTransform attributeName="transform" type="translate" values="0 0; -20 0; 22 0; -8 0; 0 0" keyTimes="0;0.3;0.6;0.85;1" dur="0.18s" begin="hitScene7.click" fill="freeze"/>
+        <animate attributeName="opacity" from="1" to="0" dur="0.25s" begin="hitScene7.click+0.15s" fill="freeze"/>
+        <image id="img-7A" href="./images/_glitch_gif/7A_glitch.gif" xlink:href="./images/_glitch_gif/7A_glitch.gif" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+      </g>
+    </g>
+
+    <g mask="url(#vignette-560)">
+      <g>
+        <animate attributeName="opacity" from="1" to="0" dur="0.12s" begin="hitScene7.click+0.16s" fill="freeze"/>
+        <g clip-path="url(#glitch-slits-3)" filter="url(#rgb-split)" opacity="0">
+          <animate attributeName="opacity" values="0;0;0.95;0.15;0.9;0;0.85;0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="translate" values="0 0;0 0;-14 0;16 0;-8 0;0 0;12 0;0 0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <image href="./images/7B.png" xlink:href="./images/7B.png" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+        </g>
+        <g opacity="0">
+          <animate attributeName="opacity" values="0;0;0.85;0;0.7;0;0.65;0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <rect x="0" y="114" width="750" height="4" fill="#00F5D4"/>
+          <rect x="0" y="294" width="750" height="5" fill="#FF0054"/>
+          <rect x="0" y="422" width="750" height="3" fill="#00F5D4"/>
+        </g>
+      </g>
+      
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;0.92;0.2;0.95;0;0.85;0" keyTimes="0;0.68;0.71;0.74;0.78;0.85;0.90;1" dur="2.16s" repeatCount="indefinite"/>
+        <animate attributeName="display" to="none" dur="0.01s" begin="hitScene7.click" fill="freeze"/>
+        <rect x="518" y="20" width="206" height="28" rx="6" fill="#0D1B2A" fill-opacity="0.82" stroke="#00F5D4" stroke-width="1.4"/>
+        <circle cx="534" cy="34" r="4" fill="#FF0054"/>
+        <text x="546" y="39" fill="#00F5D4" font-family="'Courier New', 'Menlo', monospace" font-size="13.5" font-weight="bold">ERR_07 · FOCUS_DESYNC</text>
+      </g>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0.95;0.25;0.9;0.15;0" keyTimes="0;0.18;0.36;0.56;0.78;1" dur="0.38s" begin="hitScene7.click" fill="freeze"/>
+        <rect x="0" y="0" width="750" height="560" fill="#E0FFFF" opacity="0.52"/>
+        <rect x="0" y="76" width="750" height="26" fill="#00F5D4" opacity="0.82"/>
+        <rect x="0" y="198" width="750" height="38" fill="#FF0054" opacity="0.72"/>
+        <rect x="0" y="328" width="750" height="22" fill="#00F5D4" opacity="0.85"/>
+        <rect x="0" y="446" width="750" height="32" fill="#FF0054" opacity="0.70"/>
+      </g>
+    </g>
+
+    <rect id="hitScene7" x="0" y="0" width="750" height="560" fill="#000000" fill-opacity="0.001" pointer-events="all" style="cursor:pointer;">
+      <set attributeName="display" to="none" begin="hitScene7.click+0.2s" fill="freeze"/>
+    </rect>
+    
+  </g>
+  
+  <!-- Dynamic Interactive Tip Card linked to #hitScene7 (y=7676, h=250) -->
+  <g transform="translate(0,7676)">
+    <rect x="44" y="6" width="662" height="240" rx="22" fill="#1E3A5F" opacity="0.05"/>
+    <rect x="44" y="0" width="662" height="240" rx="22" fill="#FFFDFB" stroke="#F0DFD6" stroke-width="1.8"/>
+    <rect x="76" y="24" width="218" height="34" rx="17" fill="#FFFFFF" stroke="#E07A5F" stroke-width="1.6"/>
+    <text x="185" y="47" fill="#E07A5F" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="18.5" font-weight="bold" text-anchor="middle">📖 锦囊 02 · 阅读</text>
+    <text x="312" y="49" fill="#1E3A5F" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="22.5" font-weight="bold">二选一纠结超一分钟？</text>
+    <line x1="76" y1="74" x2="674" y2="74" stroke="#F0DFD6" stroke-width="1.2" opacity="0.85"/>
+    <!-- State A (Before clicking the scene above) -->
+    <g opacity="1">
+      <animate attributeName="opacity" from="1" to="0" dur="0.25s" begin="hitScene7.click+0.12s" fill="freeze"/>
+      <text x="375" y="169" fill="#5C6F84" font-family="Kaiti, STKaiti, 'LXGW WenKai', 'BiauKai', 'Songti SC', serif" font-size="25" text-anchor="middle">👆 点击上方波动画面，解锁蓝鲸灵阅读排雷视角</text>
+    </g>
+    <!-- State B (Revealed simultaneously when clicking the scene above!) -->
+    <g opacity="0">
+      <animate attributeName="opacity" from="0" to="1" dur="0.35s" begin="hitScene7.click+0.25s" fill="freeze"/>
+      <text font-family="Kaiti, STKaiti, 'LXGW WenKai', 'BiauKai', 'Songti SC', serif" font-size="26.5" letter-spacing="1" fill="#1E3A5F"><tspan x="80" y="118">优先拿下分值高的仔细阅读；二选一纠结时，</tspan><tspan x="80" y="158">优先留意带 may / likely / partly / some</tspan><tspan x="80" y="198">的克制选项，避开 all / never / only 绝对词。</tspan></text>
+    </g>
+  </g>
+
+  
+  <!-- Glitch Guide Pill (y=7964, h=50) -->
+  <g transform="translate(0,7964)">
+    <rect x="24" y="3" width="702" height="46" rx="23" fill="#1E3A5F" opacity="0.06" transform="translate(0,3)"/>
+    <rect x="24" y="0" width="702" height="48" rx="24" fill="#FFFFFF" stroke="#D8E1EB" stroke-width="1.8"/>
+    <rect x="34" y="9" width="6" height="30" rx="3" fill="#00F5D4"/>
+    <rect x="710" y="9" width="6" height="30" rx="3" fill="#FF0054"/>
+    <text x="373" y="31" fill="#00F5D4" opacity="0.55" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 锦囊三信号波动：点击切换写译破局场景
+      <animate attributeName="x" values="373;373;370;376;373" keyTimes="0;0.74;0.77;0.80;1" dur="2.2s" repeatCount="indefinite"/>
+    </text>
+    <text x="377" y="31" fill="#FF0054" opacity="0.45" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 锦囊三信号波动：点击切换写译破局场景
+      <animate attributeName="x" values="377;377;380;374;377" keyTimes="0;0.74;0.77;0.80;1" dur="2.2s" repeatCount="indefinite"/>
+    </text>
+    <text x="375" y="31" fill="#1E3A5F" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">⚡ 锦囊三信号波动：点击切换写译破局场景</text>
+  </g>
+  
+  <!-- ==================== SCENE 8 (#scene-8, y=8030, 750x560) ==================== -->
+  <g id="scene-8" transform="translate(0,8030)">
+    <g mask="url(#vignette-560)">
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="0 0; -16 0; 14 0; -8 0; 0 0" keyTimes="0;0.25;0.5;0.75;1" dur="0.34s" begin="hitScene8.click+0.12s" fill="freeze"/>
+        <image id="img-8B" href="./images/8B.png" xlink:href="./images/8B.png" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+      </g>
+    </g>
+
+    <g id="bubbles-8">
+      
+      <g transform="translate(141.0,58.0)">
+        <g opacity="0">
+          <animate attributeName="opacity" from="0" to="1" dur="0.28s" begin="hitScene8.click+0.32s" fill="freeze"/>
+          <animateTransform attributeName="transform" type="scale" from="0.85" to="1" dur="0.32s" begin="hitScene8.click+0.32s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/>
+          <rect x="-116.0" y="-31.0" width="238" height="68" rx="18" fill="#1E3A5F" opacity="0.13"/>
+          <polygon points="-45.0,30.0 -21.0,30.0 -53.0,52.0" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="-119.0" y="-34.0" width="238" height="68" rx="18" fill="#FFFFFF" fill-opacity="0.96" stroke="#1E3A5F" stroke-width="2"/>
+          <rect x="-114.0" y="-29.0" width="228" height="58" rx="13" fill="#FFFFFF"/>
+          <text font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="19.5" font-weight="bold" fill="#1E3A5F" text-anchor="middle"><tspan x="0" y="-6.0">“拆词用短句，</tspan><tspan x="0" y="20.0">结构稳就高分！”</tspan></text>
+        </g>
+      </g>
+    </g>
+
+    <g mask="url(#vignette-560)">
+      <g id="layer-8A">
+        <animateTransform attributeName="transform" type="translate" values="0 0; -20 0; 22 0; -8 0; 0 0" keyTimes="0;0.3;0.6;0.85;1" dur="0.18s" begin="hitScene8.click" fill="freeze"/>
+        <animate attributeName="opacity" from="1" to="0" dur="0.25s" begin="hitScene8.click+0.15s" fill="freeze"/>
+        <image id="img-8A" href="./images/_glitch_gif/8A_glitch.gif" xlink:href="./images/_glitch_gif/8A_glitch.gif" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+      </g>
+    </g>
+
+    <g mask="url(#vignette-560)">
+      <g>
+        <animate attributeName="opacity" from="1" to="0" dur="0.12s" begin="hitScene8.click+0.16s" fill="freeze"/>
+        <g clip-path="url(#glitch-slits-4)" filter="url(#rgb-split)" opacity="0">
+          <animate attributeName="opacity" values="0;0;0.95;0.15;0.9;0;0.85;0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="translate" values="0 0;0 0;-14 0;16 0;-8 0;0 0;12 0;0 0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <image href="./images/8B.png" xlink:href="./images/8B.png" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+        </g>
+        <g opacity="0">
+          <animate attributeName="opacity" values="0;0;0.85;0;0.7;0;0.65;0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <rect x="0" y="114" width="750" height="4" fill="#00F5D4"/>
+          <rect x="0" y="294" width="750" height="5" fill="#FF0054"/>
+          <rect x="0" y="422" width="750" height="3" fill="#00F5D4"/>
+        </g>
+      </g>
+      
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;0.92;0.2;0.95;0;0.85;0" keyTimes="0;0.68;0.71;0.74;0.78;0.85;0.90;1" dur="2.16s" repeatCount="indefinite"/>
+        <animate attributeName="display" to="none" dur="0.01s" begin="hitScene8.click" fill="freeze"/>
+        <rect x="518" y="20" width="206" height="28" rx="6" fill="#0D1B2A" fill-opacity="0.82" stroke="#00F5D4" stroke-width="1.4"/>
+        <circle cx="534" cy="34" r="4" fill="#FF0054"/>
+        <text x="546" y="39" fill="#00F5D4" font-family="'Courier New', 'Menlo', monospace" font-size="13.5" font-weight="bold">ERR_08 · DRAFT_STALL</text>
+      </g>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0.95;0.25;0.9;0.15;0" keyTimes="0;0.18;0.36;0.56;0.78;1" dur="0.38s" begin="hitScene8.click" fill="freeze"/>
+        <rect x="0" y="0" width="750" height="560" fill="#E0FFFF" opacity="0.52"/>
+        <rect x="0" y="76" width="750" height="26" fill="#00F5D4" opacity="0.82"/>
+        <rect x="0" y="198" width="750" height="38" fill="#FF0054" opacity="0.72"/>
+        <rect x="0" y="328" width="750" height="22" fill="#00F5D4" opacity="0.85"/>
+        <rect x="0" y="446" width="750" height="32" fill="#FF0054" opacity="0.70"/>
+      </g>
+    </g>
+
+    <rect id="hitScene8" x="0" y="0" width="750" height="560" fill="#000000" fill-opacity="0.001" pointer-events="all" style="cursor:pointer;">
+      <set attributeName="display" to="none" begin="hitScene8.click+0.2s" fill="freeze"/>
+    </rect>
+    
+  </g>
+  
+  <!-- Dynamic Interactive Tip Card linked to #hitScene8 (y=8608, h=250) -->
+  <g transform="translate(0,8608)">
+    <rect x="44" y="6" width="662" height="240" rx="22" fill="#1E3A5F" opacity="0.05"/>
+    <rect x="44" y="0" width="662" height="240" rx="22" fill="#FFFDF7" stroke="#F2E4C8" stroke-width="1.8"/>
+    <rect x="76" y="24" width="218" height="34" rx="17" fill="#FFFFFF" stroke="#D48A3B" stroke-width="1.6"/>
+    <text x="185" y="47" fill="#D48A3B" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="18.5" font-weight="bold" text-anchor="middle">✍️ 锦囊 03 · 写译</text>
+    <text x="312" y="49" fill="#1E3A5F" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="22.5" font-weight="bold">生僻词 / 作文卡壳？</text>
+    <line x1="76" y1="74" x2="674" y2="74" stroke="#F2E4C8" stroke-width="1.2" opacity="0.85"/>
+    <!-- State A (Before clicking the scene above) -->
+    <g opacity="1">
+      <animate attributeName="opacity" from="1" to="0" dur="0.25s" begin="hitScene8.click+0.12s" fill="freeze"/>
+      <text x="375" y="169" fill="#5C6F84" font-family="Kaiti, STKaiti, 'LXGW WenKai', 'BiauKai', 'Songti SC', serif" font-size="25" text-anchor="middle">👆 点击上方波动画面，解锁蓝鲸灵破局思路</text>
+    </g>
+    <!-- State B (Revealed simultaneously when clicking the scene above!) -->
+    <g opacity="0">
+      <animate attributeName="opacity" from="0" to="1" dur="0.35s" begin="hitScene8.click+0.25s" fill="freeze"/>
+      <text font-family="Kaiti, STKaiti, 'LXGW WenKai', 'BiauKai', 'Songti SC', serif" font-size="26.5" letter-spacing="1" fill="#1E3A5F"><tspan x="80" y="118">翻译遇到不会的中国特色词，拆开用基础英文</tspan><tspan x="80" y="158">把意思解释清楚；作文先用平实短句立稳结构，</tspan><tspan x="80" y="198">减少语法硬伤比硬憋长难句更划算。</tspan></text>
+    </g>
+  </g>
+
+  
+  <g transform="translate(0,8896)">
+    <rect x="44" y="6" width="662" height="96" rx="18" fill="#1E3A5F" opacity="0.04"/>
+    <rect x="44" y="0" width="662" height="96" rx="18" fill="#FFF4F2" stroke="#F0B5AA" stroke-width="2"/>
+    <text x="375" y="40" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="23" font-weight="bold" fill="#C93B2B" text-anchor="middle">⏰ 时间红线：四级 9:00 开考（8:45 停入）</text>
+    <text x="375" y="76" font-family="'Hannotate SC', 'HanziPen SC', 'Wawati SC', 'YouYuan', cursive" font-size="23" font-weight="bold" fill="#C93B2B" text-anchor="middle">六级 15:00 开考（14:45 停入）</text>
+
+    <rect x="44" y="118" width="662" height="156" rx="18" fill="#F2F9F7" stroke="#BCE0D8" stroke-width="2"/>
+    <text font-family="Kaiti, STKaiti, 'LXGW WenKai', 'BiauKai', 'Songti SC', serif" font-size="24.5" fill="#1E3A5F">
+      <tspan x="74" y="162">🧥 贴心提醒：建议提前半小时到教学楼外定定神；</tspan>
+      <tspan x="74" y="202">教室坐久手凉，穿保暖且手腕利落的外套；</tspan>
+      <tspan x="74" y="242">下午考六级午饭七八分饱、少喝利尿饮料更清醒～</tspan>
+    </text>
+  </g>
+
+  
+  <!-- Glitch Guide Pill (y=9218, h=50) -->
+  <g transform="translate(0,9218)">
+    <rect x="24" y="3" width="702" height="46" rx="23" fill="#1E3A5F" opacity="0.06" transform="translate(0,3)"/>
+    <rect x="24" y="0" width="702" height="48" rx="24" fill="#FFFFFF" stroke="#D8E1EB" stroke-width="1.8"/>
+    <rect x="34" y="9" width="6" height="30" rx="3" fill="#00F5D4"/>
+    <rect x="710" y="9" width="6" height="30" rx="3" fill="#FF0054"/>
+    <text x="373" y="31" fill="#00F5D4" opacity="0.55" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">✨ 终章仪式待盖印：点击画面和蓝鲸灵盖下周六顺风章
+      <animate attributeName="x" values="373;373;370;376;373" keyTimes="0;0.74;0.77;0.80;1" dur="2.2s" repeatCount="indefinite"/>
+    </text>
+    <text x="377" y="31" fill="#FF0054" opacity="0.45" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">✨ 终章仪式待盖印：点击画面和蓝鲸灵盖下周六顺风章
+      <animate attributeName="x" values="377;377;380;374;377" keyTimes="0;0.74;0.77;0.80;1" dur="2.2s" repeatCount="indefinite"/>
+    </text>
+    <text x="375" y="31" fill="#1E3A5F" font-family="'Courier New', 'Menlo', monospace" font-size="21.5" font-weight="bold" text-anchor="middle">✨ 终章仪式待盖印：点击画面和蓝鲸灵盖下周六顺风章</text>
+  </g>
+  
+  <!-- ==================== SCENE 9 (#scene-9, y=9284, 750x560) ==================== -->
+  <g id="scene-9" transform="translate(0,9284)">
+    <g mask="url(#vignette-560)">
+      <g>
+        <animateTransform attributeName="transform" type="scale" from="1.03" to="1" dur="0.35s" begin="hitScene9.click+0.12s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/>
+        <image id="img-9B" href="./images/9B.png" xlink:href="./images/9B.png" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+      </g>
+    </g>
+
+    <g id="bubbles-9">
+      
+    </g>
+
+    <g mask="url(#vignette-560)">
+      <g id="layer-9A">
+        <animateTransform attributeName="transform" type="translate" values="0 0; -20 0; 22 0; -8 0; 0 0" keyTimes="0;0.3;0.6;0.85;1" dur="0.18s" begin="hitScene9.click" fill="freeze"/>
+        <animate attributeName="opacity" from="1" to="0" dur="0.25s" begin="hitScene9.click+0.15s" fill="freeze"/>
+        <image id="img-9A" href="./images/9A.png" xlink:href="./images/9A.png" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+      </g>
+    </g>
+
+    <g mask="url(#vignette-560)">
+      <g>
+        <animate attributeName="opacity" from="1" to="0" dur="0.12s" begin="hitScene9.click+0.16s" fill="freeze"/>
+        <g clip-path="url(#glitch-slits-1)" filter="url(#rgb-split)" opacity="0">
+          <animate attributeName="opacity" values="0;0;0.95;0.15;0.9;0;0.85;0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <animateTransform attributeName="transform" type="translate" values="0 0;0 0;-14 0;16 0;-8 0;0 0;12 0;0 0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <image href="./images/9B.png" xlink:href="./images/9B.png" x="0" y="0" width="750" height="560" preserveAspectRatio="xMidYMid slice"/>
+        </g>
+        <g opacity="0">
+          <animate attributeName="opacity" values="0;0;0.85;0;0.7;0;0.65;0" keyTimes="0;0.72;0.74;0.76;0.78;0.88;0.90;1" dur="2.2s" repeatCount="indefinite"/>
+          <rect x="0" y="114" width="750" height="4" fill="#00F5D4"/>
+          <rect x="0" y="294" width="750" height="5" fill="#FF0054"/>
+          <rect x="0" y="422" width="750" height="3" fill="#00F5D4"/>
+        </g>
+      </g>
+      
+      <circle cx="376" cy="301" r="24" fill="#FFF3CD" opacity="0">
+        <animate attributeName="opacity" values="0;0.9;0" keyTimes="0;0.3;1" dur="0.55s" begin="hitScene9.click" fill="freeze"/>
+        <animate attributeName="r" from="24" to="220" dur="0.55s" begin="hitScene9.click" fill="freeze"/>
+      </circle>
+    </g>
+
+    <rect id="hitScene9" x="0" y="0" width="750" height="560" fill="#000000" fill-opacity="0.001" pointer-events="all" style="cursor:pointer;">
+      <set attributeName="display" to="none" begin="hitScene9.click+0.2s" fill="freeze"/>
+    </rect>
+    
+  </g>
+</svg>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="hint-bar">
+    提示：共含 9 大互动场景（1-4 幕时空折叠 + 蓝鲸灵彩蛋 + 5A 清爽装袋 + 6-8 幕听力/阅读/写译三组波动锦囊 + 9A/9B 水彩手绘周六顺风章）。
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      var stage = document.getElementById('svg-stage');
+      var originalSvgMarkup = stage.innerHTML;
+      var frame = document.getElementById('phoneFrame');
+      var btn375 = document.getElementById('btn375');
+      var btn414 = document.getElementById('btn414');
+      var toast = document.getElementById('toast');
+      var toastTimer = null;
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2800);
+      }
+
+      btn375.addEventListener('click', function () { frame.classList.remove('w414'); btn375.classList.add('active'); btn414.classList.remove('active'); });
+      btn414.addEventListener('click', function () { frame.classList.add('w414'); btn414.classList.add('active'); btn375.classList.remove('active'); });
+      document.getElementById('btnReset').addEventListener('click', function () { stage.innerHTML = originalSvgMarkup; showToast('已重置九幕全部交互状态，可重新点击体验'); });
+      document.getElementById('btnCopy').addEventListener('click', function () {
+        var svgEl = document.getElementById('wechat-svg');
+        if (!svgEl) return;
+        var raw = svgEl.outerHTML;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(raw).then(function () { showToast('复制成功，可直接粘贴至微信公众号/秀米编辑器'); }).catch(function () { fallbackCopy(raw); });
+        } else { fallbackCopy(raw); }
+      });
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        showToast('复制成功，可直接粘贴至微信公众号/秀米编辑器');
+      }
+      document.getElementById('btnDownload').addEventListener('click', function () {
+        var svgEl = document.getElementById('wechat-svg');
+        if (!svgEl) return;
+        var blob = new Blob([svgEl.outerHTML], { type: 'image/svg+xml;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = 'wechat-article.svg';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('已导出纯净原生 wechat-article.svg');
+      });
+    })();
+  </script>
+</body>
+</html>

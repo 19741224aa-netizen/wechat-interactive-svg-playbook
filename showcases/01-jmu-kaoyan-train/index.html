@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>集美轮机 2026 考研专列（达达拼贴横屏视差）· 本地预览</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px 16px 48px;
+    background: #1B222A; color: #EAE4DA;
+    font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .bar {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    margin-bottom: 18px; background: #26313D; padding: 10px 16px;
+    border-radius: 12px; border: 1px solid #394857; z-index: 10;
+  }
+  .bar h1 { font-size: 15px; margin: 0 10px 0 0; }
+  .bar button {
+    background: #364556; color: #F5EFE6; border: 1px solid #4D6175;
+    padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px;
+  }
+  .bar button.active { background: #B84A39; border-color: #D26A5B; }
+  .stage {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 840px; width: 100%;
+  }
+  .phone {
+    width: 390px; height: 820px; border-radius: 34px;
+    border: 10px solid #0E1318; background: #F7F2E8;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55); overflow: hidden;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .phone.rotated {
+    transform: rotate(-90deg);
+  }
+  .phone iframe { width: 100%; height: 100%; border: 0; background: #F7F2E8; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <h1>JMU-2026 轮机考研专列（达达主义拼贴）</h1>
+    <button id="btnRot" onclick="toggleRot()">↺ 模拟逆时针横屏 90° 观看</button>
+    <button onclick="resetFrame()">↺ 重置检票</button>
+  </div>
+  <div class="stage">
+    <div class="phone" id="phone">
+      <iframe id="frame" src="wechat-mp-preview.html"></iframe>
+    </div>
+  </div>
+  <script>
+    function toggleRot() {
+      const p = document.getElementById('phone');
+      const b = document.getElementById('btnRot');
+      p.classList.toggle('rotated');
+      b.classList.toggle('active');
+    }
+    function resetFrame() {
+      document.getElementById('frame').src = 'wechat-mp-preview.html?t=' + Date.now();
+    }
+  </script>
+</body>
+</html>
